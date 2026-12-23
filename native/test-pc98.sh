@@ -10,6 +10,11 @@
 # その前に、かな入力の核（test_kana_input）と本文の組み方（test_render_pc98）をホストで確かめる。
 # pc98-test/layout.txt は組み方を画面で見るための台本（#!line）—— 画面は pc98-out/layout-1x.png。
 # 要るもの: build-pc98.sh の道具一式・node・QuuBee のリポジトリ（QB_DIR、既定 ~/development/qb）
+#
+# ★`ZM_HOST_ONLY=1 sh test-pc98.sh` = **ホストの段だけ**（Watcom も QuuBee も node も要らない・CI が流す・2026-12-24）。
+#   入る: かな入力・組み方・テーマ・story の探し方・台本をホストで流す（落ちない・記録が出る）・セーブの名前・romaji = kana。
+#   外れる: EXE・MAG の突き合わせ（QuuBee のデコーダ）・QuuBee との記録の一致・拡張 1MB・起動画面の曲。
+#   ★ホストの段は JS と C を突き合わせないので、「C は節目まで遅れてよい」（CLAUDE.md）とぶつからない
 set -e
 cd "$(dirname "$0")"
 sh build-pc98.sh >/dev/null
@@ -18,9 +23,11 @@ cc -std=c11 -Wall test_kana_input.c kana_input.c kana_input_data.c -o pc98-out/t
 pc98-out/test_kana_input || exit 1
 # 本文の組み方（禁則・ぶら下げ・英字の語・ふりがなの位置）
 # 縁の絵柄（.MAG）の復号を QuuBee のデコーダと突き合わせる（★MAG は圧縮のある形で作ってある）
+if [ -z "$ZM_HOST_ONLY" ]; then
 cc -std=gnu11 -Wall -I. test_mag.c pc98_mag.c -o pc98-out/test_mag
 ( cd pc98-out && ./test_mag FIELD.MAG WATER.MAG TEMPLE.MAG DEEP.MAG HOUSE.MAG > mag-c.txt && node ../test-mag.js FIELD.MAG WATER.MAG TEMPLE.MAG DEEP.MAG HOUSE.MAG > mag-js.txt \
   && cmp mag-c.txt mag-js.txt && echo "MAG: 5 枚とも QuuBee のデコーダと画素が一致" ) || { echo "NG MAG の復号が QuuBee と違う"; exit 1; }
+fi
 # 色の設定（INI）の読みと場面の照合
 ( cd pc98-out && cc -std=gnu11 -Wall -DPC98_HOST -I.. ../test_theme.c ../pc98_theme.c ../pc98_gfx.c -o test_theme && ./test_theme ) || exit 1
 cc -std=gnu11 -Wall -DPC98_HOST -I. test_render_pc98.c pc98_text.c pc98_gfx.c pc98_theme.c pc98_mag.c pc98_jis.c misaki_data.c \
@@ -74,7 +81,13 @@ for s in ../test/walkthrough.txt pc98-test/*.txt; do
     name=$(basename "$s" .txt)
     mkdir -p "$TMP/$name/host"
     cp pc98-out/*.ZMP pc98-out/*.Z3 pc98-out/*.INI "$TMP/$name/host/"     # ★作品 = パック + story（pack.h）。全部置く
-    ( cd "$TMP/$name/host" && "$OLDPWD/pc98-out/zenmai-host" "$OLDPWD/$s" )
+    ( cd "$TMP/$name/host" && "$OLDPWD/pc98-out/zenmai-host" "$OLDPWD/$s" ) >"$TMP/$name/host.txt" 2>&1 \
+        || { echo "NG  $name: ホスト版が落ちた"; cat "$TMP/$name/host.txt"; fail=1; continue; }
+    if [ -n "$ZM_HOST_ONLY" ]; then
+        if [ -s "$TMP/$name/host/ZENMAI.LOG" ]; then echo "OK  $name: ホストで $(wc -l < "$TMP/$name/host/ZENMAI.LOG") 行"
+        else echo "NG  $name: 記録が空"; fail=1; fi
+        continue
+    fi
     PC98_EXTMEM=2 node pc98_run.js "$s" "$TMP/$name/qb" >"$TMP/$name/run.txt" 2>&1 || { cat "$TMP/$name/run.txt"; fail=1; continue; }
     cp "$TMP/$name/qb/screen-1x.png" "pc98-out/$name-1x.png"
     if cmp -s "$TMP/$name/host/ZENMAI.LOG" "$TMP/$name/qb/ZENMAI.LOG"; then
@@ -87,10 +100,10 @@ for s in ../test/walkthrough.txt pc98-test/*.txt; do
 done
 # 参考: 拡張 1MB でも日本語の台本が通るか（★1MB は目標ではないので落とさない。届かなくなったら気付くための表示。
 #   確保の順番を変えると届かなくなる —— 大きなもの（story・表）を先に、本文の環の塊を後に・段 8）
-if PC98_EXTMEM=1 node pc98_run.js pc98-test/kana.txt "$TMP/kana/qb1" >/dev/null 2>&1 \
+if [ -z "$ZM_HOST_ONLY" ] && PC98_EXTMEM=1 node pc98_run.js pc98-test/kana.txt "$TMP/kana/qb1" >/dev/null 2>&1 \
     && cmp -s "$TMP/kana/host/ZENMAI.LOG" "$TMP/kana/qb1/ZENMAI.LOG"; then
     echo "参考 拡張 1MB: kana が通る"
-else
+elif [ -z "$ZM_HOST_ONLY" ]; then
     echo "参考 拡張 1MB: ★kana が通らない（要件の 2MB では動く）"
 fi
 # ★セーブは作品ごとの名前（ZORK1.ZMP → ZORK1.SAV）。kana.txt はセーブの往復をする
@@ -108,5 +121,5 @@ else
     fail=1
 fi
 # ★起動画面の曲（PMD86 / PMD.COM で鳴る・PMD が無くても起動する・RETURN で消える）
-node test-pc98-music.js || fail=1
+[ -n "$ZM_HOST_ONLY" ] || node test-pc98-music.js || fail=1
 exit $fail
