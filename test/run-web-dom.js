@@ -226,6 +226,19 @@ const finish = async () => {
   }
   // ★持ち越しの試し（run-resume.js）は手を流したところで終える。この先の打鍵の試しも自動保存に入り、続きの場所が変わるので
   if (process.env.ZENMAI_STORE) process.exit(0)
+  // ★変換中の Enter は送らない（IME の確定の Enter・2026-12-24）。Chrome / Firefox は isComposing、
+  //   Safari は確定の後に keyCode 229 の Enter が来る —— どちらも欄の字を残したまま、何も送らない
+  {
+    const inp = els.input
+    const before = els.screen.children.length
+    inp.value = 'みる'
+    inp.dispatch('keydown', { key: 'Enter', isComposing: true })
+    inp.dispatch('keydown', { key: 'Enter', keyCode: 229 })
+    const ok = inp.value === 'みる' && els.screen.children.length === before
+    console.log('--- 変換中の Enter: ' + (ok ? '送らない ✓' : '★送ってしまった'))
+    if (!ok) process.exit(1)
+    inp.value = ''
+  }
   // ★ゲームパッドの配線（実機が無くても op から先は同じ道を通る）
   if (pad.onOp) {
     const inp = els.input

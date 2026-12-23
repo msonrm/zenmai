@@ -363,6 +363,10 @@
 
   $('input').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return
+    // ★変換中の Enter は**漢字の確定**であって送信ではない（2026-12-24）。Chrome / Firefox は isComposing が立ち、
+    //   Safari は確定の後に keyCode 229 の Enter が来る（isComposing は立たない）—— どちらも読み捨てる。
+    //   以前は確定の Enter で欄の中身が送られていた（漢字まじりで打つ人だけが踏む）
+    if (e.isComposing || e.keyCode === 229) return
     send($('input').value)
   })
 
