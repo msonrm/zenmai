@@ -180,6 +180,33 @@ static void zm_restore(void)
     doBranch(0);
 }
 
+/* 乱数。★種が 0 なら MojoZork のまま。検査で種を渡したときだけ、ifvms（Web 版の VM）と同じ xorshift にする（session.h） */
+static uint32_t rnd_seed;
+
+void sess_seed(uint32_t seed) { rnd_seed = seed; }
+
+static void zm_random(void)
+{
+    if (!rnd_seed) {
+        opcode_random();
+        return;
+    }
+    uint8 *store = varAddress(*(GState->pc++), 1, 0);
+    const sint16 range = (sint16) GState->operands[0];
+    uint16 result = 0;
+    if (range > 0) {
+        uint32_t s = rnd_seed;
+        s ^= s << 13;
+        s ^= (s >> 17) | (s & 0x80000000u ? 0xFFFF8000u : 0);   /* JS の >>（符号つき）と同じ */
+        s ^= s << 5;
+        rnd_seed = s;
+        result = (uint16) (1 + (s & 0x7FFF) % (uint32_t) range);
+    } else if (range < 0) {
+        rnd_seed = (uint32_t) (sint32) range;
+    }                                  /* 0（種を外す）は無視する —— 検査では最後まで固定のまま */
+    WRITEUI16(store, result);
+}
+
 static void run_until_read(void)
 {
     GState->step_completed = 0;
@@ -201,6 +228,7 @@ static void vm_init(uint8_t *ram, uint32_t len, const uint8_t *init)
     GState->opcodes[181].fn = zm_save;
     GState->opcodes[182].fn = zm_restore;
     GState->opcodes[228].fn = zm_read;
+    GState->opcodes[231].fn = zm_random;
     for (uint8 i = 32; i <= 127; i++) GState->opcodes[i] = GState->opcodes[i % 32];
     for (uint8 i = 144; i <= 175; i++) GState->opcodes[i] = GState->opcodes[128 + (i % 16)];
     for (uint8 i = 192; i <= 223; i++) GState->opcodes[i] = GState->opcodes[i % 32];
