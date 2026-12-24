@@ -87,6 +87,8 @@ walk walk-zork1 ZORK1 walkthrough.txt '#!english'
 walk walk-zork1-ja ZORK1 walkthrough-zork1-ja.txt
 walk walk-zork2 ZORK2 walkthrough-zork2.txt '#!english'
 walk walk-zork3 ZORK3 walkthrough-zork3.txt '#!english'
+walk walk-zork2-ja ZORK2 walkthrough-zork2-ja.txt
+walk walk-zork3-ja ZORK3 walkthrough-zork3-ja.txt
 for s in "$TMP"/walk-*.txt pc98-test/*.txt; do
     name=$(basename "$s" .txt)
     case "$s" in /*) src=$s;; *) src=$PWD/$s;; esac
@@ -117,6 +119,8 @@ walk_end() {   # 名前 部屋 得点/手数
 walk_end walk-zork1 "Stone Barrow" 350/362
 walk_end walk-zork1-ja 石塚 350/362
 walk_end walk-zork2 "Room of Blue Mist" -20/269   # ★手の列は途中まで。得点が負の表示（-20 が 65516 と出ていた）もここで見る
+walk_end walk-zork2-ja 青い霧の部屋 -20/240       # 手の列が英語と別。JS の検査用の移動（#goto）は C には無いので飛ぶ
+walk_end walk-zork3-ja ゾークの宝物庫 7/266
 walk_end walk-zork3 "Treasury of Zork" 7/266       # 結末。`master, stay` が通らないと着かない
 # ★区切りの字（. , "）と、続いた空白（pc98-test/separators.txt）
 sep_case() {   # 打った行 返事に出るはずの文

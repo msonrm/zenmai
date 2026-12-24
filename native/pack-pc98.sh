@@ -19,7 +19,7 @@ NAME=zenmai98-$VER
 OUT=pc98-out/$NAME
 rm -rf "$OUT" "pc98-out/$NAME.zip"
 mkdir -p "$OUT"
-# ★作品 = パック（.ZMP）+ story（.Z3）。Zork I は訳つき、II・III は英語だけ（段 8 の C）
+# ★作品 = パック（.ZMP）+ story（.Z3）。3 作品とも訳つき
 WORKS="ZORK1.ZMP ZORK1.Z3 ZORK2.ZMP ZORK2.Z3 ZORK3.ZMP ZORK3.Z3"
 for f in ZENMAI.EXE DOS4GW.EXE $WORKS; do cp "pc98-out/$f" "$OUT/"; done
 # ★起動画面の曲 = PMD の曲（CANON.M）と、鳴らす常駐ドライバ（86 = PMD86.COM・26K = PMD.COM）

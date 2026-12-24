@@ -169,7 +169,7 @@ sh test-sdl.sh                                  # ★PS1 版と SDL 版が同じ
 
 - 表の生成器（`gen_translate.py` / `gen_cmd.py` / `gen_ruby.py`）は `ctab.py` で書き出す。1 つの定義から
   PS1 / SDL が焼き込む `*_data.c` と、PC-98 がパックから読むための `*_tab.c` + 節が出る
-- 起動画面で作品（パック + story・パックの無い版 3 の story）を選ぶ。Zork II / III（MIT）は訳が無いので英語だけ
+- 起動画面で作品（パック + story・パックの無い版 3 の story）を選ぶ。Zork II / III（MIT）も訳つき（2026-12-24・0.7.0-beta から）
 - 曲・絵はパックに入れず、外のファイル + 作品ごとの `.INI` にする予定（曲は PMD を第一候補に調べる）
 
 差し込んでいるのは **Glk の 2 経路だけ**（`glk_put_jstring` / `glk_put_jstring_stream`）。
