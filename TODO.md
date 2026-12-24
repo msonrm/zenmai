@@ -167,7 +167,7 @@
 > - ✔（C に移した・2026-11-27）同じ物を 2 度数えない（カタカナだけの名前）・共有する言い方に共通の形容詞を添える（`wood door`）—— `command.js`。Zork I・II の送る語も変わる（2026-11-15）
 > - ✔（C に移した・2026-11-27）対象を持たない上位語（原作の仮の物 PSEUDO の名詞: 滝・霧・流砂）も語だけ渡す —— `command.js`（2026-11-15）
 > - Zork III の訳と語彙（`assets/zork3-ja.json`・`zork3-cmd.json`。2 語の呪文 `frotz ozmoo` を含む）—— C の生成物とパックは未作成
-> - 形を保って出す行（作品の JSON の `verbatim`・Zork III の王家の難題の図）—— `translate.js` にあり、`translate.c` と `gen_translate.py` に無い（2026-11-15）
+> - ✔（C に移した・2026-12-24。行の形は `translate.c` の `is_diagram` に書き、表からは置き換える語だけを読む。照合 = `sh native/test-translate.sh` = 3 作品とも差 0 行）形を保って出す行（作品の JSON の `verbatim`・Zork III の王家の難題の図）—— `translate.js` にあり、`translate.c` と `gen_translate.py` に無い（2026-11-15）
 >   （画面の側: Web は図の行だけ等幅で描く = `tr.fixed`。native は本文が等幅なので、形を保って出せば足りるはず）
 > - 死んだあとの問いかけの訳（3 作品。`assets/zork1-ja.json`・`zork2-ja.json` も各 1 行）—— C の生成物とパックを作り直す（2026-11-15）
 > - ✔（C に移した・2026-11-27）**語の途中を食った切れ端で送らない**（「きりかえをまわす」→ 送らずに「「きりかえ」は知らない言葉」）—— `command.js` の `mid`（入口の `toCommand` が止める）。C は `turn painting` を送る（2026-11-27）
