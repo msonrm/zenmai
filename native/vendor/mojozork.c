@@ -1178,9 +1178,19 @@ static void tokenizeUserInput(void)
         if (isSep) {
             uint16 encoded[3] = { 0, 0, 0 };
 
-            const uint8 toklen = (uint8) (ptr-strstart);
-            if (toklen == 0) {
-                break;  // ran out of string.
+            // ZENMAI PATCH: 区切りの字（辞書の頭にある `.` `,` `"`）は、それ自身が 1 字の語になる（Z-machine 標準 13.6.1）。
+            //   もとは区切りを捨て、区切りの後ろに空白が続くと「文字列の終わり」と見て残りも捨てていた
+            //   （`master, stay` → `master` だけ）。語が溜まっていればまずその語を出し、同じ字でもう一度ここへ来て区切りを出す。
+            uint8 toklen = (uint8) (ptr-strstart);
+            const int sepword = (toklen == 0);
+            if (sepword) {
+                if (ch == '\0') {
+                    break;  // ran out of string.
+                } else if (ch == ' ') {
+                    strstart = ++ptr;  // 空白は語にならない。続いていても読み飛ばすだけ
+                    continue;
+                }
+                toklen = 1;
             }
 
             uint8 zchars[12];
@@ -1194,12 +1204,14 @@ static void tokenizeUserInput(void)
                 } else {
                     const char *ptr = strchr(table_a2, ch);
                     if (ptr) {
-                        zchars[zchidx++] = 3;  // command char to shift to table A2 for just the next char.
+                        // ZENMAI PATCH: 版 3 以降の A2 への切り替えは 5（3 は版 1・2 の値）。3 のままだと記号の語が辞書で引けない
+                        zchars[zchidx++] = (GState->header.version >= 3) ? 5 : 3;  // command char to shift to table A2 for just the next char.
                         zchars[zchidx++] = (uint8) ((((int) (ptr -  table_a2)) + 1) + 6);  // +1 because the first table entry is a different piece of magic.
                     }
                 }
 
-                if (zchidx >= (sizeof (zchars) / sizeof (zchars[0]))) {
+                // ZENMAI PATCH: 記号は 2 つ書くので、残り 1 つでも止める（英字 11 字 + 数字で 1 つはみ出していた）
+                if (zchidx + 2 > (sizeof (zchars) / sizeof (zchars[0]))) {
                     break;
                 }
             }
@@ -1262,6 +1274,11 @@ static void tokenizeUserInput(void)
 
             if (numtoks >= parselen) {
                 break;  // ran out of space.
+            }
+
+            if (!sepword && (ch != ' ') && (ch != '\0')) {
+                strstart = ptr;  // ZENMAI PATCH: 区切りで切れた。次はその区切りの字を語として出す（ptr は進めない）
+                continue;
             }
 
             strstart = ptr + 1;
@@ -1538,7 +1555,7 @@ static void calculateStatusBar(char *buf, uint8 *highlight, size_t buflen)
     const int score_game = (GState->header.version < 3) || ((GState->header.flags1 & (1<<1)) == 0);
     const uint8 *addr = varAddress(0x10, 0, 0);
     const uint16 objid = READUI16(addr);
-    const uint16 scoreval = READUI16(addr);
+    const sint16 scoreval = (sint16) READUI16(addr);  // ZENMAI PATCH: 得点は符号つき（-20 が 65516 と出ていた）
     const uint16 movesval = READUI16(addr);
     const uint8 *objzstr = getObjectShortName(objid);
     const int short_score = (buflen < 50);  // this is a hack to make the C-64 UI in the libretro code look like the original.

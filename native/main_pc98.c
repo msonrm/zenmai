@@ -25,6 +25,7 @@
  *                         （`#!text` で戻る。半角カナはカナキーの打鍵になる）。
  *                         `#!line 文` は文をそのまま本文に流す（組み方を画面で確かめる用。VM は回さない）。
  *                         頭の `#!english` で英語面、`#!work 名前` で作品（ZORK2 など。無ければ一覧の最初）。
+ *                         頭の `#!seed 数` で乱数の種を固定する（test/run-walkthrough.js と同じ種なら同じ展開・session.h の sess_seed）。
  *                         ★同じものをホストでも建てて（build-pc98.sh）記録を突き合わせる（test-pc98.sh）
  */
 #include <stdint.h>
@@ -448,7 +449,7 @@ int main(int argc, char **argv)
     int wi = 0;
     if (script) {
         render_log = fopen("ZENMAI.LOG", "wb");
-        /* ★台本の頭の `#!english`（英語面）と `#!work 名前`（作品。無ければ一覧の最初）。起動画面は出さない */
+        /* ★台本の頭の `#!english`（英語面）・`#!work 名前`（作品。無ければ一覧の最初）・`#!seed 数`（乱数の種）。起動画面は出さない */
         char head[64];
         long at = ftell(script);
         while (fgets(head, sizeof head, script)) {
@@ -463,6 +464,8 @@ int main(int argc, char **argv)
                     printf("zenmai: no such game: %s\n", head + 7);
                     return 1;
                 }
+            } else if (!strncmp(head, "#!seed ", 7)) {
+                sess_seed((uint32_t)strtoul(head + 7, 0, 0));
             } else {
                 break;
             }

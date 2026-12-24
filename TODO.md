@@ -226,6 +226,11 @@ Microsoft Open Source Programs Office / Team Xbox / Activision）。story ファ
   印字・印刷・プリントを含む 63 件（Zork I のコーパス 4,127 件中）でわざと食い違う。ほかは一致
   ② **入力欄は 62 桁（全角 31 字）まで**（`main_pc98.c` の `IN_COLS`）—— KI_MAX（36 字）まで受けていたので右の縁にはみ出し、キャレットが左端へ回り込んだ。検査 = `pc98-test/long.txt`
   ③ **セーブは `<作品>.TMP` に書いてから差し替える**（`save_dos.c`）—— 直に書いていたので失敗すると前のセーブまで消えた。書き切れないとき `fclose` を飛ばしていたのも直した。
+  ④ **VM（MojoZork）が区切りの字（. , "）を読まなかった**のを直した（`tokenizeUserInput`・詳細 = `native/vendor/VENDOR.md`）—— 区切りが語にならず、後ろに空白が続くと残りの入力ごと捨てていた。
+  `master, stay`・`robot, go south`・`say "float"` が通らず、★**英語の Zork III が最後まで解けなかった**（0.3.0-beta から）。負の得点の表示（-20 → 65516）も直した。
+  ★見逃していた理由: 通しの台本は「落ちない・ホストと QuuBee の記録が同じ」しか見ておらず、乱数が Web の検査と違うので Zork I の通しも途中で死んでいた。
+  → 台本の頭書き `#!seed` で乱数を Web 版の VM と揃え（`session.h` の `sess_seed`）、通しは**最後の場所と得点まで**見る（`walk_end`）。直したあと、英語の通しは 3 作品とも全手の返事が ZVM と一致（358 / 275 / 237 手）
+  ★PortMaster 版も同じ VM なので、次に焼くときに直しが入る。見つけたが直していない: 得点 3 桁で 1,000 手を越えると状態行の手数の末尾が欠ける・ふだんの遊びでも乱数の種がいつも同じ（同じ手なら同じ展開）
   ★残り（msonrm の開発機で）: `sh native/test-pc98.sh`（EXE・QuuBee）→ `sh native/pack-pc98.sh` → Release `pc98-v0.6.0-beta`（README.TXT の日付は出す日に合わせる）
 ★**ver. 0.5.1-beta を公開した**（2026-10-01・0.5.0-beta のキャレットの跡を直した・[Release `pc98-v0.5.1-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.5.1-beta)。0.5.0-beta = 画面の仕上げ・0.4.0-beta = 曲を PMD 化・部屋ごとの曲・
 pre-release。0.2.0-beta は 2026-09-29・0.1.0-beta は 2026-09-28）。★**正典は `docs/pc98-port-plan.md`**（段の表・決めたこと・末尾の「次にやること」）。

@@ -23,6 +23,11 @@
  *   確保するため（2026-09-29）。PS1 / SDL は焼き込んだ story を配列に写して渡す（main.c） */
 void sess_start(int en, uint8_t *ram, uint32_t len, const uint8_t *init, void (*die)(const char *msg));
 
+/* 乱数の種を固定する（検査用・sess_start の前に呼ぶ。0 = 固定しない = 今までどおり）。
+ * ★固定すると Web 版の VM（ifvms の xorshift）と同じ列になるので、`test/run-walkthrough.js` と同じ種なら
+ *   同じ手の列が同じ展開になる = 通しの手の列を C でも結末まで流せる */
+void sess_seed(uint32_t seed);
+
 int sess_quit(void);                   /* 原作の QUIT が通ったら 1 */
 const char *sess_status(void);         /* Z-machine の状態行（49 桁・部屋名と得点の間は空白 2 つ以上） */
 
