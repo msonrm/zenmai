@@ -1,7 +1,7 @@
 # Zenmai —— 作業の手引き
 
 Zork I（Z-machine）を日本語で読み、日本語で打つ。版はブラウザ（`web/` + `src/`）・SDL2（PortMaster）・PS1（★凍結）・
-PC-98（ver. 0.5.1-beta を pre-release で公開。main は 0.7.0-beta の準備 = Zork II / III も日本語・作品はパック + story のファイル・実機の報告待ち）。
+PC-98（ver. 0.7.0-beta を pre-release で公開 = Zork II / III も日本語（β）・作品はパック + story のファイル・実機の報告待ち）。
 
 ## まず読むもの
 

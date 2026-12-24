@@ -26,14 +26,14 @@ Zenmai はそれに日本語の層をかぶせて動かす —— 物語の文�
 | | |
 |---|---|
 | **Web** | **https://zenmai.pages.dev/** — keyboard, gamepad, or flick input on a phone. Type in hiragana, kanji, or English. *Zork I*, *Zork II* (β), *Zork III* (β). |
-| **PC-98** (MS-DOS, beta) | Romaji or kana-key input, furigana, a Bach canon at the title screen. *Zork II* / *III* in English. [Releases](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.5.1-beta) |
+| **PC-98** (MS-DOS, beta) | Romaji or kana-key input, furigana, a Bach canon at the title screen. *Zork I*, *Zork II* (β), *Zork III* (β). [Releases](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.7.0-beta) |
 | **PortMaster** (SDL2, handhelds) | The gamepad input on Linux handhelds (R36H and the like). Being prepared for the PortMaster catalog. |
 | **PlayStation** (frozen) | Where it started. No longer developed; the last build stays in [Releases](https://github.com/msonrm/zenmai/releases/tag/ps1-v1.5.0). |
 
 | | |
 |---|---|
 | **Web** | **https://zenmai.pages.dev/** —— キーボード / ゲームパッド / スマホのフリック入力。ひらがな・漢字まじり・英語のどれでも打てる。『Zork I』『Zork II』（β）『Zork III』（β） |
-| **PC-98**（MS-DOS・beta） | ローマ字 / カナキーで打ち、漢字の上にふりがな。起動画面では PMD でバッハのカノン。『Zork II』『Zork III』は原作の英語のまま。[Releases](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.5.1-beta) |
+| **PC-98**（MS-DOS・beta） | ローマ字 / カナキーで打ち、漢字の上にふりがな。起動画面では PMD でバッハのカノン。『Zork I』『Zork II』（β）『Zork III』（β）。[Releases](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.7.0-beta) |
 | **PortMaster**（SDL2・携帯機） | Linux の携帯ゲーム機（R36H など）でゲームパッド入力。PortMaster の一覧に載せる準備中 |
 | **PlayStation**（凍結） | ここから始まった。開発は止めていて、最後の版は [Releases](https://github.com/msonrm/zenmai/releases/tag/ps1-v1.5.0) に残してある |
 
