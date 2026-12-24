@@ -1,6 +1,13 @@
-# 訳・語彙（JS・Web）の検査 = `npm test`（全作品・10 秒ほど）。
-# ★native の照合（cmd_ref.js ↔ cmd_test_host）と PC-98 / SDL の検査は流さない ——
+# 検査の 2 本（2026-12-24 に dist と pc98-host を足した）:
+# - npm-test: 訳・語彙（JS・Web）の検査 = `npm test`（全作品・10 秒ほど）。
+#   ★続けて `build.mjs` で配る形（dist/）を作り、`ZENMAI_ROOT=dist` で流し直す（Web の配線の検査が dist を読む）。
+#   build.mjs は参照を畳み `?v=` を付けるので、web/ が通っても dist が壊れることがある（一度あった）
+# - pc98-host: PC-98 版の**ホストの段**（`ZM_HOST_ONLY=1 sh native/test-pc98.sh`）。Watcom も QuuBee も要らない。
+#   かな入力・組み方・テーマ・story の探し方・台本をホスト版で流す・romaji = kana。ASan / UBSan つきで建てる。
+#   ★EXE・QuuBee との記録の一致・MAG・曲は開発機で `sh native/test-pc98.sh`。
+# ★JS ↔ C の照合（cmd_ref.js ↔ cmd_test_host）・生成物の差分・SDL の検査は流さない ——
 #   native は節目でまとめて追う約束で、そのあいだ食い違っていてよい（CLAUDE.md の「守ること」）。
+#   ホストの段は C 同士・台本同士の突き合わせなので、この約束とぶつからない。
 name: test
 on:
   push:
@@ -20,3 +27,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: 配る形（dist/）でも通る
+        run: |
+          node build.mjs
+          ZENMAI_ROOT=dist npm test
+  pc98-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: PC-98 版のホストの段（ASan / UBSan）
+        env:
+          ZM_HOST_ONLY: '1'
+          ZM_HOST_CFLAGS: -g -fsanitize=address,undefined -fno-omit-frame-pointer
+          ASAN_OPTIONS: detect_leaks=0
+        run: sh native/test-pc98.sh

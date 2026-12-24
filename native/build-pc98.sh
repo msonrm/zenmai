@@ -9,6 +9,9 @@
 #     この機械で動く wcc386 / wlink（OW_BIN、既定 ~/development/ow-bin。開発機は aarch64）
 #   - python3・cc
 #
+# ★`ZM_HOST_ONLY=1` なら PC-98 の EXE は建てず、ホスト版（zenmai-host）と材料だけを作る（Watcom の無い機械 = CI 用・2026-12-24）。
+#   `ZM_HOST_CFLAGS` はホスト版に足す旗（CI は ASan / UBSan を足す）
+#
 # 罠（suika3 の build-pc98.sh で踏んだもの）:
 #   - WLINK_LNK が無いと wlink が `system dos4g` を知らず E3002: format not decided
 #   - wstub.exe は cwd に要る。無いと DOS スタブが欠ける
@@ -56,23 +59,29 @@ SRC="main_pc98.c session.c pack.c tabload.c render_pc98.c save_dos.c pc98_text.c
      translate.c translate_tab.c cmd.c cmd_tab.c"
 
 # ---- PC-98（DOS/4GW）----
-CFLAGS="-q -za99 -bt=dos -ox -zp4 -fpi87 -i=. $PC98_CFLAGS"   # PC98_CFLAGS: 見本を焼き分けるとき
-OBJS=""
-for s in $SRC; do
-    o="$OUT/$(basename "${s%.c}").obj"
-    wcc386 $CFLAGS -fo="$o" "$s"
-    OBJS="$OBJS file $o"
-done
-cp "$WATCOM/binw/wstub.exe" "$OUT/" 2>/dev/null || true
-( cd "$OUT" && wlink system dos4g option quiet option stack=65536 name ZENMAI.EXE \
-      $(echo "$OBJS" | sed "s| $OUT/| |g") library clib3r )
-cp "$WATCOM/binw/dos4gw.exe" "$OUT/DOS4GW.EXE"
+if [ -z "$ZM_HOST_ONLY" ]; then
+    CFLAGS="-q -za99 -bt=dos -ox -zp4 -fpi87 -i=. $PC98_CFLAGS"   # PC98_CFLAGS: 見本を焼き分けるとき
+    OBJS=""
+    for s in $SRC; do
+        o="$OUT/$(basename "${s%.c}").obj"
+        wcc386 $CFLAGS -fo="$o" "$s"
+        OBJS="$OBJS file $o"
+    done
+    cp "$WATCOM/binw/wstub.exe" "$OUT/" 2>/dev/null || true
+    ( cd "$OUT" && wlink system dos4g option quiet option stack=65536 name ZENMAI.EXE \
+          $(echo "$OBJS" | sed "s| $OUT/| |g") library clib3r )
+    cp "$WATCOM/binw/dos4gw.exe" "$OUT/DOS4GW.EXE"
+fi
 # 本文の左右の縁の絵柄（.MAG・場面ごと）。適当なタイル模様（gen_edge_mag.py）
 python3 gen_edge_mag.py "$OUT" >/dev/null
 # 起動画面の曲（PMD が鳴らす）と、その常駐ドライバ（README = pc98-music/README.md）
 cp pc98-music/*.M pc98-music/*.INI pc98-music/PMD86.COM pc98-music/PMD.COM "$OUT/"
 
 # ---- ホスト（記録の突き合わせ用）----
-cc -std=gnu11 -O1 -DPC98_HOST -I. -w $SRC -o "$OUT/zenmai-host"
+cc -std=gnu11 -O1 -DPC98_HOST -I. -w $ZM_HOST_CFLAGS $SRC -o "$OUT/zenmai-host"
 
-echo "OK: $OUT/ZENMAI.EXE ($(du -h "$OUT/ZENMAI.EXE" | cut -f1)) / $OUT/zenmai-host"
+if [ -n "$ZM_HOST_ONLY" ]; then
+    echo "OK: $OUT/zenmai-host（ZM_HOST_ONLY: EXE は建てていない）"
+else
+    echo "OK: $OUT/ZENMAI.EXE ($(du -h "$OUT/ZENMAI.EXE" | cut -f1)) / $OUT/zenmai-host"
+fi

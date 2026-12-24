@@ -54,6 +54,10 @@ PC-98（ver. 0.5.1-beta を pre-release で公開・Zork II / III を英語で�
 | 訳・語彙（C） | | `native/test_translate.c`・`native/cmd_test_host.c`（JS の記録と照合） |
 | PC-98 | `sh native/build-pc98.sh` | `sh native/test-pc98.sh`（数秒。打鍵と組み方のホスト検査 + 台本をホストと QuuBee で流して記録を突き合わせる） |
 
+★**CI**（`.github/workflows/test.yml`・2026-12-24）が流すのは 2 本: `npm test`（`web/` と、`build.mjs` で作った `dist/` = `ZENMAI_ROOT=dist`）と、
+PC-98 の**ホストの段**（`ZM_HOST_ONLY=1 sh native/test-pc98.sh`・ASan / UBSan つき。Watcom・QuuBee が無くても流れる）。
+★JS ↔ C の照合と生成物の差分は CI に入れない（上の「C は節目まで遅れてよい」）。EXE・QuuBee・曲は開発機で `sh native/test-pc98.sh`
+
 PC-98 版を配る = `sh native/pack-pc98.sh`（→ `native/pc98-out/zenmai98-<版>.zip`）。版は `native/pc98_version.h` の 1 か所。
 Release のタグは `pc98-vX.Y.Z`（PS1 版は `ps1-vX.Y.Z`）。
 
