@@ -85,10 +85,13 @@ function finish() {
   //   ② **打った語の復唱**（`You can't see any blue sphere here!` の blue sphere は原作が入力をそのまま印字する。
   //      この検査は英語の手で流すので英語になる。日本語で打てば日本語）—— 手の列に出てくる語を消してから数える
   const BANNER = /^(Copyright\b|Release \d+ \/ Serial number )/
+  //   ③ **作品の題名**（`ZORK II` / `ZORK III`）。結末の「ZORK 三部作は「ZORK II: …」へ続き…」は題名を英字のまま残す訳
+  //      （msonrm の判断・2026-12-24）なので、題名だけは英字が並んでも数えない
+  const TITLE = /\bZORK(?: I{1,3})?\b/g
   const typed = new Set(cmds.join(' ').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean))
   const untyped = (l) => l.replace(/[A-Za-z][A-Za-z0-9'-]*/g, (w) => (typed.has(w.toLowerCase()) ? '' : w))
   const latin = [...new Set(shown.join('').split('\n').map(nz))]
-    .filter((l) => !keep.has(l) && !BANNER.test(l) && /[A-Za-z]{3,} +[A-Za-z]{2,}/.test(untyped(l)))
+    .filter((l) => !keep.has(l) && !BANNER.test(l) && /[A-Za-z]{3,} +[A-Za-z]{2,}/.test(untyped(l).replace(TITLE, '')))
   console.log(`★英字が残った ${latin.length} 行`)
   // ★**最後に着いた場所**（2026-11-15）。手の列の途中で崩れると（聞き返しで 1 手ずれる・乱数がずれる）、未訳 0 行のまま
   //   結末に着かない。`npm test` は作品の `walkthroughEnd`（英語の部屋名）と突き合わせる

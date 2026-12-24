@@ -854,6 +854,11 @@
    "en": "{ECHO} {ECHO} ...",
    "id": "E-1",
    "ja": "{ECHO} {ECHO} ……"
+  },
+  {
+   "en": "As you enter the barrow, the door closes inexorably behind you. Around you it is dark, but ahead is an enormous cavern, brightly lit. Through its center runs a wide stream. Spanning the stream is a small wooden footbridge, and beyond a path leads into a dark tunnel. Above the bridge, floating in the air, is a large sign. It reads: All ye who stand before this bridge have completed a great and perilous adventure which has tested your wit and courage. You have mastered the first part of the ZORK trilogy. Those who pass over this bridge must be prepared to undertake an even greater adventure that will severely test your skill and bravery!",
+   "id": "A-27",
+   "ja": "石塚に入ると、扉が背後で否応なく閉じた。あたりは暗いが、前方には明るく照らされた巨大な洞がある。その中央を広い流れが横切り、流れには小さな木の歩み橋が架かっていて、その先の道は暗い坑道へ続いている。橋の上、宙に浮かんで大きな看板がある。そこにはこう書かれている。この橋の前に立つ者は皆、知恵と勇気を試す偉大にして危険な冒険をやり遂げた者である。きみが修めたのはZORK 三部作の第一部である。この橋を渡る者は、技と勇気をいっそう厳しく試される、さらに大きな冒険に臨む覚悟をせねばならない。"
   }
  ],
  "exact": {
