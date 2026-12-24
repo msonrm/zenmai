@@ -1,8 +1,7 @@
 {
   "name": "zenmai",
   "version": "1.0.0",
-  "description": "**日本語で読み、日本語で打つテキストアドベンチャー。** 1979 年の仮想機械をブラウザに載せ替え、 出力を日本語に、入力を日本語から。**ゲームコントローラだけで遊べる。**",
-  "main": "index.js",
+  "description": "A Z-machine you read in Japanese and type with a game controller (日本語で読み、ゲームコントローラで打つ Z-machine)",
   "directories": {
     "test": "test"
   },
@@ -15,13 +14,13 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/msonrm/zenmai/issues"
   },
   "homepage": "https://github.com/msonrm/zenmai#readme",
-  "dependencies": {
+  "devDependencies": {
     "glkote-term": "^0.4.4",
     "ifvms": "^1.1.6",
     "mute-stream": "^4.0.0"

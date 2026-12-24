@@ -32,6 +32,23 @@ const had = AUTO in JSON.parse(fs.readFileSync(file, 'utf8'))
 const r2 = run([])
 const s2 = stat(r2.stdout)
 const r2b = run(['look'])                   // 続きから 1 手打てる（復帰した VM が入力を受けて答える）
+// ★使えない記録は捨てて最初から（2026-12-24）: ① 識別（sig）が別の story ② 中身が壊れている。どちらも「前回の続きから」と言わない・
+//   描き戻した本文を残さない。試したあとは良い記録に戻して続ける
+const good = fs.readFileSync(file, 'utf8')
+const tamper = (fn) => {
+  const st = JSON.parse(good)
+  const d = JSON.parse(st[AUTO])
+  fn(d)
+  st[AUTO] = JSON.stringify(d)
+  fs.writeFileSync(file, JSON.stringify(st))
+  const r = run([])
+  fs.writeFileSync(file, good)
+  return r
+}
+const rSig = tamper((d) => { d.sig = '00' + String(d.sig).slice(2) })
+const rBad = tamper((d) => { d.vm = { glk: null, io: null, ram: [1, 2, 3], read_data: null } })
+const fresh = (r) => r.status === 0 && !/前回の続きから/.test(r.stdout) && !/\[エラー\]/.test(r.stdout) && stat(r.stdout) !== s1
+  && !r.stdout.includes(steps[steps.length - 1])
 const r3 = run(['やめる', 'はい'])
 const gone = !(AUTO in JSON.parse(fs.readFileSync(file, 'utf8')))
 const r4 = run([])
@@ -45,6 +62,8 @@ const checks = [
   [`開き直しても場所と手数が同じ（${s1}）`, s2 === s1],
   ['続きから 1 手打てる', r2b.status === 0 && !/\[エラー\]/.test(r2b.stdout) && /場所名の段落: [1-9]/.test(r2b.stdout)],
   ['前の段落が描き戻されている', r2.stdout.split('前回の続きから')[0].includes(steps[steps.length - 1])],
+  ['別の story の記録は使わず最初から', fresh(rSig)],
+  ['壊れた記録は使わず最初から（描き戻した本文も残さない）', fresh(rBad)],
   ['「やめる」で黙らない', /ゲームを終えた/.test(r3.stdout) && !/\[エラー\]/.test(r3.stdout)],
   ['やめたら続きの記録が消える', gone],
   ['やめた次は最初から', !/前回の続きから/.test(r4.stdout) && stat(r4.stdout) !== s1],
@@ -52,7 +71,7 @@ const checks = [
 let ng = 0
 for (const [name, ok] of checks) { if (!ok) ng++; console.log(`${ok ? '✓' : '✗'} ${name}`) }
 if (ng) {
-  for (const [k, r] of [['1', r1], ['2', r2], ['2b', r2b], ['3', r3], ['4', r4]]) console.log(`  [${k}] status=${r.status} ${lastLines(r.stdout)} ${r.stderr.slice(0, 300)}`)
+  for (const [k, r] of [['1', r1], ['2', r2], ['2b', r2b], ['sig', rSig], ['bad', rBad], ['3', r3], ['4', r4]]) console.log(`  [${k}] status=${r.status} ${lastLines(r.stdout)} ${r.stderr.slice(0, 300)}`)
 }
 console.log(`\n--- 続き: ${s1} → 開き直し: ${s2} / やめたあと: ${stat(r4.stdout)} ---`)
 process.exit(ng ? 1 : 0)
