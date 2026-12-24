@@ -1,0 +1,10 @@
+#!english
+#!work ZORK1
+# 区切りの字（. , "）は 1 字の語になり、後ろの命令も読まれる。空白が続いても残りを捨てない（2026-12-24・test-pc98.sh の sep_case）
+open mailbox. take leaflet
+drop leaflet, mailbox
+drop leaflet
+take   leaflet
+say "hello"
+abcdefghijk1
+n. e
