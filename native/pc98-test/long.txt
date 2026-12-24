@@ -1,0 +1,6 @@
+# 入力欄の幅の制限（2026-12-24）: 40 字ぶんを打鍵で打っても、欄に入るのは 62 桁 = 全角 31 字まで（＞ の後ろから本文の右端まで）。
+# 2 行目の拗音は越える手前で止まり、組み立て途中の ky が残る
+#!keys
+aiueoaiueoaiueoaiueoaiueoaiueoaiueoaiueo
+kyakyakyakyakyakyakyakyakyakyakyakyakyakyakyakya
+mi

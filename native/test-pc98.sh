@@ -107,10 +107,18 @@ elif [ -z "$ZM_HOST_ONLY" ]; then
     echo "参考 拡張 1MB: ★kana が通らない（要件の 2MB では動く）"
 fi
 # ★セーブは作品ごとの名前（ZORK1.ZMP → ZORK1.SAV）。kana.txt はセーブの往復をする
-if [ -s "$TMP/kana/host/ZORK1.SAV" ] && [ ! -e "$TMP/kana/host/ZENMAI.SAV" ]; then
+if [ -s "$TMP/kana/host/ZORK1.SAV" ] && [ ! -e "$TMP/kana/host/ZENMAI.SAV" ] && [ ! -e "$TMP/kana/host/ZORK1.TMP" ]; then
     echo "OK  セーブは ZORK1.SAV"
 else
     echo "NG  セーブの名前"; ls "$TMP/kana/host"; fail=1
+fi
+# ★入力欄の幅（62 桁 = 全角 31 字・main_pc98.c の IN_COLS）。40 字ぶん打っても 31 字で止まる。
+#   拗音（打鍵 1 つで 2 字増える）は越える手前で止まり、組み立て途中の ky が欄に残る（ちょうど 62 桁）
+if grep -qx '＞あいうえおあいうえおあいうえおあいうえおあいうえおあいうえおあ' "$TMP/long/host/ZENMAI.LOG" \
+    && grep -qx '＞きゃきゃきゃきゃきゃきゃきゃきゃきゃきゃきゃきゃきゃきゃきゃky' "$TMP/long/host/ZENMAI.LOG"; then
+    echo "OK  入力欄の幅: 全角 31 字で止まる"
+else
+    echo "NG  入力欄の幅"; grep '^＞' "$TMP/long/host/ZENMAI.LOG"; fail=1
 fi
 # ★ローマ字の台本は kana.txt と同じコマンドを打鍵で打つので、記録も同じでなければならない
 if cmp -s "$TMP/kana/host/ZENMAI.LOG" "$TMP/romaji/host/ZENMAI.LOG"; then
