@@ -15,6 +15,12 @@ const CmStr *cm_frags; unsigned cm_frags_n;
 const CmStr *cm_others; unsigned cm_others_n;
 const CmStr *cm_role_ja; unsigned cm_role_ja_n;
 const CmImp *cm_imper; unsigned cm_imper_n;
+const CmSay *cm_spells; unsigned cm_spells_n;
+const CmSay *cm_speech; unsigned cm_speech_n;
+const CmSay *cm_actors; unsigned cm_actors_n;
+const CmStr *cm_cast; unsigned cm_cast_n;
+const CmStr *cm_answer; unsigned cm_answer_n;
+const CmStr *cm_assert; unsigned cm_assert_n;
 const TlTab cmd_tabs[] = {
   {"cm_jpool", (const void **)&cm_jpool, &cm_jpool_n, sizeof(unsigned short), 1, {{0,2}}},
   {"cm_apool", (const void **)&cm_apool, &cm_apool_n, sizeof(char), 1, {{0,1}}},
@@ -29,6 +35,12 @@ const TlTab cmd_tabs[] = {
   {"cm_others", (const void **)&cm_others, &cm_others_n, sizeof(CmStr), 2, {{offsetof(CmStr,off),4},{offsetof(CmStr,len),2}}},
   {"cm_role_ja", (const void **)&cm_role_ja, &cm_role_ja_n, sizeof(CmStr), 2, {{offsetof(CmStr,off),4},{offsetof(CmStr,len),2}}},
   {"cm_imper", (const void **)&cm_imper, &cm_imper_n, sizeof(CmImp), 4, {{offsetof(CmImp,eo),4},{offsetof(CmImp,el),2},{offsetof(CmImp,to),4},{offsetof(CmImp,tl),2}}},
+  {"cm_spells", (const void **)&cm_spells, &cm_spells_n, sizeof(CmSay), 6, {{offsetof(CmSay,ko),4},{offsetof(CmSay,kl),2},{offsetof(CmSay,fo),4},{offsetof(CmSay,fl),2},{offsetof(CmSay,wo),4},{offsetof(CmSay,wl),2}}},
+  {"cm_speech", (const void **)&cm_speech, &cm_speech_n, sizeof(CmSay), 6, {{offsetof(CmSay,ko),4},{offsetof(CmSay,kl),2},{offsetof(CmSay,fo),4},{offsetof(CmSay,fl),2},{offsetof(CmSay,wo),4},{offsetof(CmSay,wl),2}}},
+  {"cm_actors", (const void **)&cm_actors, &cm_actors_n, sizeof(CmSay), 6, {{offsetof(CmSay,ko),4},{offsetof(CmSay,kl),2},{offsetof(CmSay,fo),4},{offsetof(CmSay,fl),2},{offsetof(CmSay,wo),4},{offsetof(CmSay,wl),2}}},
+  {"cm_cast", (const void **)&cm_cast, &cm_cast_n, sizeof(CmStr), 2, {{offsetof(CmStr,off),4},{offsetof(CmStr,len),2}}},
+  {"cm_answer", (const void **)&cm_answer, &cm_answer_n, sizeof(CmStr), 2, {{offsetof(CmStr,off),4},{offsetof(CmStr,len),2}}},
+  {"cm_assert", (const void **)&cm_assert, &cm_assert_n, sizeof(CmStr), 2, {{offsetof(CmStr,off),4},{offsetof(CmStr,len),2}}},
 };
-const int cmd_tabs_n = 13;
+const int cmd_tabs_n = 19;
 const unsigned long cmd_schema = CM_SCHEMA;

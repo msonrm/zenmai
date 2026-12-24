@@ -42,7 +42,9 @@ typedef struct {
    一緒にすると `たきをみる` が「（読み取れなかった）」になる（実機で踏んだ）。 */
 enum { CMD_TR_EMPTY, CMD_TR_ENGLISH, CMD_TR_PARSER, CMD_TR_YESNO, CMD_TR_NEG,
        CMD_TR_UNKNOWN, CMD_TR_NOUN, CMD_TR_NOVERB, CMD_TR_NOSHAPE, CMD_TR_DIR, CMD_TR_OK,
-       CMD_TR_NOCMD };
+       CMD_TR_NOCMD,
+       /* 呪文・口に出す語・呼びかけ（2026-12-24）。後ろの 2 つは送らない（何をさせるか言っていない / 呼びかけの中の呪文） */
+       CMD_TR_SPELL, CMD_TR_SPEECH, CMD_TR_ACTOR, CMD_TR_ACTOR_EMPTY, CMD_TR_ACTOR_SPELL };
 
 /* pending_verb = 聞き返し中の動詞 index(無ければ -1) */
 void cmd_run(const unsigned short *in, int inlen, int pending_verb, CmdRes *r);
