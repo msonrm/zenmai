@@ -6,7 +6,7 @@
 #   sh test-pc98.sh            # 建ててから流す。画面は pc98-out/<台本>-1x.png に残る
 #
 # ★QuuBee は**拡張メモリ 2MB**で流す（動かすのに要るものの下限。本体が要るメモリを増やしたらここで気付く）。
-# 台本: ../test/walkthrough.txt（英語 211 手）と pc98-test/*.txt（かなで打つもの・ローマ字の打鍵で打つもの）。
+# 台本: ../test/walkthrough.txt（英語 357 手・350 点で石塚の前まで）と pc98-test/*.txt（かなで打つもの・ローマ字の打鍵で打つもの）。
 # その前に、かな入力の核（test_kana_input）と本文の組み方（test_render_pc98）をホストで確かめる。
 # pc98-test/layout.txt は組み方を画面で見るための台本（#!line）—— 画面は pc98-out/layout-1x.png。
 # 要るもの: build-pc98.sh の道具一式・node・QuuBee のリポジトリ（QB_DIR、既定 ~/development/qb）

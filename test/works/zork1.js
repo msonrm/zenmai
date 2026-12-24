@@ -11,10 +11,16 @@ module.exports = {
   // --- 作品の事実（run-save.js・run-all.js・run-swallow.js が使う）---
   start: 'West of House',
   save: { cmds: ['open mailbox', 'save', 'north', 'north', 'restore', 'look'] },
+  // ★通し（英語の手）= 357 手で 350 点を取り、石塚の前まで（2026-12-24 に作り直した）。
+  //   乱数は固定なので、**1 手でも足し引きすると後ろが崩れる**（トロル・盗賊との戦い・川の流れ）。
+  //   ★石塚に入る最後の 1 手（w）はまだ足していない —— 結末の文が 1 行に連なって出るのに、訳は 2 つに割れて
+  //   載っているので引けない（未訳になる）。訳が入ったら w を足し、日本語の通しにも「にしへいく」を足す
   walkthrough: 'walkthrough.txt',
   // ★通しの最後に着く場所（状態行の英語の部屋名）。手の列が途中で崩れたら赤になる（2026-11-15）
-  //   ★この作品の手の列は結末まで行かない（途中まで）。いまの終わりの場所を固定して、崩れたら気づけるようにした
-  walkthroughEnd: 'Canyon View',
+  walkthroughEnd: 'Stone Barrow',
+  walkthroughJaEnd: 'Stone Barrow',
+  // ★日本語の通し = 英語の通しと 1 手ずつ対応（送る英語が同じ意味になること・2026-12-24）
+  walkthroughJa: 'walkthrough-zork1-ja.txt',
   // ★1 字のコマンド不適語（滝）が載っている = run-swallow.js の「名指しできるか」の見張りが効く。
   //   無くなったら赤にする（見張りが素通りになるので）
   nocmdOneChar: true,

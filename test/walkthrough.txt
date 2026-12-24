@@ -1,211 +1,357 @@
+n
+n
+u
+get egg
+d
 s
 e
 open window
-enter house
+w
 w
 get lamp
-move rug
-open trap door
-turn on the lamp
-d
-s
+get sword
 e
-get painting
-n
+turn on lamp
 u
-u
-get knife and rope
+get rope
 d
 w
-open case
-put painting in case
-drop knife
-get sword
+move rug
 open trap door
 d
 n
-kill troll with sword
-kill troll with sword
-kill troll with sword
-kill troll with sword
-kill troll with sword
 kill troll with sword
 e
 e
 se
 e
 tie rope to railing
-climb down rope
+d
+get torch
+turn off lamp
 s
 e
+drop sword
+drop lamp
 get coffin
 w
 s
 pray
-turn off the lamp
+e
+s
+e
+w
+w
+open case
+put coffin in case
+open trap door
+d
+n
+w
+s
+e
+u
+get coins
+sw
+e
+s
+se
+ulysses
+e
+e
+put coins in case
+d
+s
+e
+get painting
+w
+n
+u
+put painting in case
+d
+n
+e
+e
+e
+echo
+get bar
+u
+e
+n
+get matches
+n
+push yellow button
+get wrench
+get screwdriver
+s
+s
+turn bolt with wrench
+drop wrench
+s
+sw
+s
+w
+w
+s
+u
+put bar in case
+d
+n
+e
+n
+ne
+n
+get trunk
+n
+n
+get trident
+s
+s
+s
+sw
+sw
+w
+s
+u
+put trunk in case
+put trident in case
+d
+n
+e
+e
+se
+e
+d
+s
+get bell
+e
+get lamp
+w
+s
+get book
+get candles
+d
+d
+ring bell
+get candles
+light match
+light candles with match
+read book
+s
+get skull
+n
+u
+n
+n
+n
+w
+w
+s
+u
+put skull in case
+drop book
+drop candles
+e
+open sack
+get garlic
+w
+d
+n
+e
+e
+s
+s
+rub mirror
+n
+w
+n
+w
+n
+e
+put torch in basket
+put screwdriver in basket
+turn on lamp
+n
+d
+get bracelet
+e
+ne
+se
+sw
+d
+d
+s
+get coal
+n
+u
+u
+n
+e
 s
 n
+u
+s
+put coal in basket
+lower basket
+n
+d
+e
+ne
+se
+sw
+d
+d
+w
+drop lamp
+w
+get coal
+get screwdriver
+get torch
+s
+open lid
+put coal in machine
+close lid
+turn switch with screwdriver
+open lid
+get diamond
+n
+put diamond in basket
+put screwdriver in basket
+put torch in basket
+e
+get lamp
+e
+u
+u
+n
+e
+s
+n
+u
+s
+raise basket
+get diamond
+get torch
+w
+get jade
+s
+e
+s
+d
+u
+put diamond in case
+put jade in case
+turn off lamp
+open coffin
+get sceptre
+e
+u
+get knife
+d
+w
+w
+w
+u
+kill thief with knife
+kill thief with knife
+kill thief with knife
+get chalice
+get bracelet
+get egg
+d
+e
+e
+put chalice in case
+put bracelet in case
+get canary
+put egg in case
+drop knife
+drop garlic
+e
+e
+s
+s
+wind canary
+get bauble
+nw
+e
+w
+w
+put canary in case
+put bauble in case
+drop matches
+drop lamp
+e
+e
+e
+e
+d
+d
+n
+wave sceptre
+get pot
+sw
+u
+u
+nw
+w
+w
+w
+put pot in case
+put sceptre in case
+w
+w
+get pump
+e
 e
 d
 n
-drop coffin
-open coffin
-get sceptre
-wave sceptre
-look
-get gold and coffin
-sw
-u
-,
-,
-,
-,
-,
-,
-,
-. ................................................................... save the game again. this is checkpoint 2. hope you got this far correctly.
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-. ................................................................... save the game. this maze is a pain, and if you lose your way, may the good lord have mercy on your poor soul. this is checkpoint 3. welcome!!
-,
-,
-,
-,
-,
-to the ladder bottom. if you aren't there, restore the game. you messed up. if you are,
-,
-,
-,
-to the ladder top,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-to the ladder bottom, through the coal mine (see above if you forgot) to the gas room,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-. ................................................................... save the game. welcome to checkpoint 4. halfway done now!
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-,
-to reservoir south,
-,
-,
-,
-,
-. ................................................................... save the game. you could mess up. welcome to checkpoint 5...
-until you see a buoy
-,
-to the beach
-disembark boat
+e
+e
+n
+ne
+e
+d
+inflate plastic with pump
+drop pump
+get in boat
+launch
+wait
+wait
+wait
+wait
+get buoy
+e
+get out of boat
 get shovel
 ne
-dig with shovel
-drop the shovel
+dig in sand with shovel
+dig in sand with shovel
+dig in sand with shovel
+dig in sand with shovel
 get scarab
 sw
-drop buoy
-open buoy
-get emerald
+drop shovel
 s
-cross rainbow
-turn off lamp
+s
+w
+w
 sw
 u
+u
+nw
+w
+w
+w
+open buoy
+get emerald
+put emerald in case
+put scarab in case
+put torch in case
+get map
+read map
+e
+e
+n
+w
+sw
