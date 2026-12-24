@@ -66,6 +66,30 @@ for _ in range(150):
     cases.append(f'{w}を{V()}')
     cases.append(f'{O()}を{w}')
 
+# ★呪文・口に出す語・呼びかけ・数字・物を方角へ押す（2026-12-24）。Zork II・III の表から系統的に作る。
+#   ★足すのは後ろだけ（上の乱数の列を動かさない = 前のコーパスと比べられる）
+ORDERS = ['とれ', 'きたへいけ', 'きたにいけ', 'きた', 'まて', 'ここにいろ', 'ついてこい', 'はいれ', 'ほげをとれ', 'こおりつけ', '']
+for a in asset.get('actors') or []:
+    names = [a['form']] + a.get('yomi', []) + a.get('alts', [])
+    for nm in names:
+        for o in ORDERS:
+            cases += [f'{nm}、{o}', f'{nm}よ、{o}', f'{nm}，{o}', f'{nm}{o}']
+        cases += [f'{nm}をみる', f'　{nm}、 きたへ いけ']
+    for o in objs_ja:                      # 全部の物 × 命令形（渡せ = 話し手に）
+        cases += [f'{names[0]}、{o}をとれ', f'{names[0]}、{o}をわたせ', f'{names[0]}、{o}をおせ']
+for sp in asset.get('spells') or []:
+    for w in [sp['form']] + sp.get('alts', []):
+        cases += [w, f'{w}！', f'「{w}」', f'「{w}」と唱える', f'{w}ととなえる', f'{w}という', f'{w}をみる']
+for sp in asset.get('speech') or []:
+    for w in [sp['form']] + sp.get('yomi', []) + sp.get('alts', []):
+        cases += [w, f'「{w}」', f'『{w}』', f'「{w}」と答える', f'{w}とこたえる', f'{w}と言う', f'{w}だ', f'{w}です', f'{w}をみる']
+for d in ['4', '４', '776', '９48', '四']:
+    cases += [d, f'{d}をとる', f'{d}にまわす']
+    for o in objs_ja:
+        cases.append(f'{o}を{d}にあわせる')
+for o in objs_ja:
+    cases += [f'{o}をみなみへおす', f'{o}をきたにうごかす', f'きたへ{o}をなげる']
+
 seen = set()
 out = [c for c in cases if not (c in seen or seen.add(c))]
 (HERE / 'corpus.txt').write_text('\n'.join(out) + '\n')

@@ -49,13 +49,18 @@ YESNO = common['yesno']
 ROLE_JA = common['roleJa']
 # ★命令形の語尾 → 終止形（「いけ」→「いく」）。方角に余りがあるときの読み直しに使う（command.js の viaImperative・2026-11-14）
 IMPERATIVE = common['imperative']
+# 「…と唱える」「…と答える」「…だ」の言い回し（呪文・口に出す語。command.js の CAST / ANSWER / ASSERT）
+CAST = common['cast']
+ANSWER = common['answer']
+ASSERT = common['assert']
 
 # UI 断片(cmd.c が合成に使う。gen_data がグリフ収集のため import する)
 UI_FRAGS = ['「', '」を「', '」では受けられない', ' —— 移動は方角で言う: 北・東・上・下',
             '」に道具（', 'で）は付けられない', '何の', '何を', 'を', '？',
             '（打ち消しの言い方はまだ扱えない）', '（読み取れなかった）',
             ' は知らない言葉。別の言い方を試してほしい）', '（', '）', '・',
-            '　……別の物として試す', 'など、ここには見当たらない。', '　※残: ']
+            '　……別の物として試す', 'など、ここには見当たらない。', '　※残: ',
+            '、', '」と唱える', '」と答える', '」と言う']
 
 
 def kana(s):
@@ -234,6 +239,8 @@ if __name__ == '__main__':
             for tok in sh.split(' '):
                 if tok in TOKENS:
                     mask |= 1 << TOKENS.index(tok)
+        if 'OBJ OBJ' in shapes:          # 物を方角へ押す（`push machine south`）形を持つか
+            mask |= 1 << len(TOKENS)
         bare_ok = any(sh == 'OBJ' or sh.startswith('OBJ ') for sh in shapes)
         bare_ok2 = any(sh == '' for sh in shapes)
         ko, kl = aput(key.lower())
@@ -295,6 +302,24 @@ if __name__ == '__main__':
             eo, el = jput(end)
             to_, tl = jput(to)
             irows.append((eo, el, to_, tl))
+    # ★呪文・口に出す語・呼びかけの相手（command.js の spells / speech / actorNames・2026-12-24）。どれも「言い方（かな）→ 表示形・英語」。
+    #   無い作品（Zork I）は空の表。★同じ言い方は後の宣言が勝つ（JS の Map と同じ）。相手だけは長い名前から当てる
+    def say_rows(items):
+        d = {}
+        for it in items:
+            for ja in [it['form']] + it.get('yomi', []) + it.get('alts', []):
+                d[kana(ja)] = it
+        return d
+
+    def say_put(d):
+        return [(*jput(k), *jput(it['form']), *aput(it['word'])) for k, it in d]
+
+    spell_rows = say_put(say_rows(asset.get('spells') or []).items())
+    speech_rows = say_put(say_rows(asset.get('speech') or []).items())
+    actor_rows = say_put(sorted(say_rows(asset.get('actors') or []).items(), key=lambda kv: -len(kv[0])))
+    cast_rows = [jput(w) for w in CAST]
+    answer_rows = [jput(w) for w in ANSWER]
+    assert_rows = [jput(w) for w in ASSERT]
     role_ja_rows = [jput(ROLE_JA.get(r, '')) for r in ROLES]
 
     CmLex = Struct('CmLex', [
@@ -310,6 +335,8 @@ if __name__ == '__main__':
     CmMap = Struct('CmMap', [('unsigned int', 'ko'), ('unsigned short', 'kl'), ('unsigned int', 'vo'), ('unsigned short', 'vl')])
     CmStr = Struct('CmStr', [('unsigned int', 'off'), ('unsigned short', 'len')])
     CmImp = Struct('CmImp', [('unsigned int', 'eo'), ('unsigned short', 'el'), ('unsigned int', 'to'), ('unsigned short', 'tl')])
+    CmSay = Struct('CmSay', [('unsigned int', 'ko'), ('unsigned short', 'kl'), ('unsigned int', 'fo'), ('unsigned short', 'fl'),
+                             ('unsigned int', 'wo'), ('unsigned short', 'wl')])
     # ★作品に依る定数（語彙の表の中の番号）。昔は enum で焼き込んでいた —— パックへ出すので表 cm_k に入れ、
     #   昔の名前はマクロで cm_k を指す（cmd.c は変わらない）
     all_idx = next(i for i, e in enumerate(lex) if e.get('key') == '*ALL*' and e['ja'] == ALL_WORDS[0])
@@ -320,12 +347,12 @@ if __name__ == '__main__':
             'enum { CMR_O, CMR_WITH, CMR_TO, CMR_IN, CMR_ON, CMR_UNDER, CMR_BEHIND, CMR_FROM,'
             ' CMR_AND, CMR_EXCEPT, CMR_MOD, CMR_NONE };\n'
             'enum { CMT_IN = 1, CMT_ON = 2, CMT_AT = 4, CMT_TO = 8, CMT_UNDER = 16,'
-            ' CMT_BEHIND = 32, CMT_FROM = 64, CMT_WITH = 128, CMT_DOWN = 256, CMT_OBJ = 512 };\n'
+            ' CMT_BEHIND = 32, CMT_FROM = 64, CMT_WITH = 128, CMT_DOWN = 256, CMT_OBJ = 512, CMT_OBJ_OBJ = 1024 };\n'
             + ''.join(f'#define {k} (cm_k[{i}])\n' for i, (k, _) in enumerate(consts)))
     # 並び: kn,knl,dp,dpl,jo,jl,fo,fl,wo,wl,kind,vehicle,is_all,ooff,on_,vidx
     lex_rows = [(r[0], r[1], r[2], r[3], r[4], r[5], r[14], r[15], r[6], r[7], r[8], r[10], r[13],
                  r[11], r[12], r[9]) for r in lrows]
-    emit('cmd', 'CM', 'gen_cmd.py', [CmLex, CmVerb, CmPart, CmMap, CmStr, CmImp], [
+    emit('cmd', 'CM', 'gen_cmd.py', [CmLex, CmVerb, CmPart, CmMap, CmStr, CmImp, CmSay], [
         Table('cm_jpool', 'unsigned short', jpool),
         Table('cm_apool', 'char', apool),
         Table('cm_k', 'short', [v for _, v in consts], doc='作品に依る定数: ' + ' / '.join(k for k, _ in consts)),
@@ -339,6 +366,12 @@ if __name__ == '__main__':
         Table('cm_others', CmStr, others_pool),
         Table('cm_role_ja', CmStr, role_ja_rows, 'CM_ROLE_N'),
         Table('cm_imper', CmImp, irows, 'CM_IMP_N'),
+        Table('cm_spells', CmSay, spell_rows, 'CM_SPELL_N'),
+        Table('cm_speech', CmSay, speech_rows, 'CM_SPEECH_N'),
+        Table('cm_actors', CmSay, actor_rows, 'CM_ACTOR_N'),
+        Table('cm_cast', CmStr, cast_rows, 'CM_CAST_N'),
+        Table('cm_answer', CmStr, answer_rows, 'CM_ANSWER_N'),
+        Table('cm_assert', CmStr, assert_rows, 'CM_ASSERT_N'),
     ], head_extra=head,
        # ★本体が番号で指すもの（UI の文言・役割の並び・定数の名前）も要約値に入れる —— 変われば古いパックを断る
        schema_extra=repr((UI_FRAGS, ROLES, [k for k, _ in consts])),

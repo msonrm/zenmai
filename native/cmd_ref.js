@@ -1,8 +1,7 @@
 'use strict'
 /** コマンド変換の参照出力: 入力(1 行 1 件)→ JSON 行。C 移植(cmd.c)との diff 用。
  *   node native/cmd_ref.js corpus.txt ref.jsonl      （WORK=zork2 で作品を替える。既定 zork1）
- * ★相手の `cmd_test_host` は焼き込みの表（`cmd_data.c`）= いまは Zork I だけ。ほかの作品の参照出力は、
- *   C がその作品の語彙を載せる節目（`TODO.md` の「native が追うもの」）まで突き合わせる相手が無い */
+ * ★3 作品ぶんをまとめて突き合わせるのは `sh native/test-cmd.sh`（2026-12-24） */
 const fs = require('fs')
 const path = require('path')
 const { createCommander } = require(path.join(__dirname, '..', 'src/command.js'))
@@ -19,6 +18,8 @@ const TRACE = {
   '動詞+役': 'OK', 'コマンド不適語': 'NOCMD',
   // ★語の途中を食った読みの断り（2026-11-27）。画面の文言は「知らない言葉」と同じなので、C は UNKNOWN で返す
   '語の途中': 'UNKNOWN',
+  '呪文': 'SPELL', '口に出す語': 'SPEECH', '呼びかけ': 'ACTOR',
+  '何をさせるか言っていない': 'ACTOR_EMPTY', '呪文は呼びかけの中では唱えられない': 'ACTOR_SPELL',
 }
 
 const lines = fs.readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l.length)

@@ -44,9 +44,18 @@ static void put_j(u16 *dst, int *o, int max, const u16 *s, int n)
         dst[(*o)++] = s[i];
 }
 
+/* ★数字（「4 に合わせる」）は語彙に無いので、溜めに字が無い。打った列（s）の中の位置を NUM_OFF から上の番地で指し、
+   溜めを引く口（jp / ap）がこちらへ振り分ける。入れ子の呼び出しは自分の列を持つ（入口の run が控えて戻す） */
+enum { NUM_OFF = 0x40000000 };
+static const u16 *num_j;               /* 打った列（かなに揃えたもの。数字は半角） */
+static const char *num_a;              /* 同じものの ASCII（数字の所だけ意味がある） */
+
+static const u16 *jp(unsigned int off) { return off >= NUM_OFF ? num_j + (off - NUM_OFF) : cm_jpool + off; }
+static const char *ap(unsigned int off) { return off >= NUM_OFF ? num_a + (off - NUM_OFF) : cm_apool + off; }
+
 static void put_pool(u16 *dst, int *o, int max, unsigned int off, int n)
 {
-    put_j(dst, o, max, cm_jpool + off, n);
+    put_j(dst, o, max, jp(off), n);
 }
 
 static void put_frag(u16 *dst, int *o, int max, int fi)
@@ -67,6 +76,21 @@ static const CmLex *word_at(const u16 *s, int n, int at)
         return e;
     }
     return 0;
+}
+
+/* 数字の並びは 1 語の「物」として、そのまま原作へ渡す（`turn dial to 4`・command.js の numAt・2026-11-15）。
+   漢数字は受けない。★戻す語は 1 つを使い回す（呼ぶ側は次を引く前に写す） */
+static const CmLex *token_at(const u16 *s, int n, int at)
+{
+    static CmLex num;
+    int l = 0;
+    while (at + l < n && s[at + l] >= '0' && s[at + l] <= '9') l++;
+    if (!l) return word_at(s, n, at);
+    num.knl = num.dpl = num.jl = num.fl = num.wl = (unsigned short)l;
+    num.dp = num.jo = num.fo = num.wo = NUM_OFF + (unsigned int)at;
+    num.kind = CMK_OBJ;
+    num.vidx = -1;
+    return &num;
 }
 
 static int map_find(const CmMap *tab, int n, const u16 *s, int sn)
@@ -121,7 +145,7 @@ static int jhas_sub(unsigned int off, int len, const u16 *p, int pl)
 /* ---- 本体 ---- */
 
 typedef struct {
-    const CmLex *e;
+    int kind, vidx;                    /* CMK_*・動詞の番号（動詞でなければ -1） */
     int role;                          /* CMR_* / CMR_NONE */
     unsigned int jo; int jl;           /* 打った形(ja) */
     unsigned int fo; int fl;           /* 打った形の表示形(form)。{SAID} に差す */
@@ -171,6 +195,188 @@ static int starts_particle(const u16 *s, int n, int at)
     return 0;
 }
 
+/* 命令形 → 終止形に戻して、きれいに通る（送れる・余りが無い）ものがあれば out に入れて 1（command.js の viaImperative）。
+   ★戻した形をもう一度戻さない（plain = 1） */
+static int via_imperative(const u16 *raw, int rn, int pending_verb, CmdRes *out)
+{
+    for (int q = 0; q < (int)CM_IMP_N; q++) {
+        const CmImp *im = &cm_imper[q];
+        if (im->el > rn || !u16_starts(raw, rn, rn - im->el, cm_jpool + im->eo, im->el)) continue;
+        u16 raw2[IN_MAX];
+        int n2 = rn - im->el;
+        for (int t = 0; t < n2; t++) raw2[t] = raw[t];
+        for (int t = 0; t < im->tl && n2 < IN_MAX; t++) raw2[n2++] = cm_jpool[im->to + t];
+        run(raw2, n2, pending_verb, out, 1);
+        if (out->has_command && !out->unknown_n) return 1;
+    }
+    return 0;
+}
+
+/* strip: 句読点と空白を除く(原文の字種は保つ) */
+static int strip(const u16 *in, int inlen, u16 *raw)
+{
+    int rn = 0;
+    for (int i = 0; i < inlen && rn < IN_MAX; i++) {
+        u16 c = in[i];
+        if (c == 0x3002 || c == 0x3001 || c == 0xFF0E || c == 0xFF0C ||
+            c == 0xFF01 || c == 0xFF1F || is_ws(c))
+            continue;
+        raw[rn++] = c;
+    }
+    return rn;
+}
+
+/* ---- 呪文・口に出す語・呼びかけ（command.js の spellOf / speechOf / actorRe・2026-12-24）----
+ * ★呪文は動詞と目的語に分けず、**句まるごと**で引く（「こおり」のような日常語と衝突するので語彙の表に載せない）。
+ *   原作は引用符の中の語だけを読むので `say "freeze"` の形で送る。
+ * ★口に出す語（なぞなぞの「井戸」）は、裸だと物の名前と区別が付かない。カギカッコ・「と答える／言う」・「だ／です」のどれかが要る。
+ * ★呼びかけは**読点つきの呼び名が頭に付く**形だけ（「ろぼっとをみる」は物への命令）。中の命令はふつうの道で英語にする。 */
+
+/* 語尾の表のどれかで終わっていれば、そこを外した長さ。無ければ -1（いちばん長く取る = JS の正規表現の最左） */
+static int cut_tail(const u16 *t, int n, const CmStr *tab, int tn, int with_to)
+{
+    int best = -1;
+    for (int i = 0; i < tn; i++) {
+        int l = tab[i].len;
+        if (l > n || !u16_starts(t, n, n - l, cm_jpool + tab[i].off, l)) continue;
+        if (with_to && l < n && t[n - l - 1] == 0x3068) l++;      /* と */
+        if (best < 0 || n - l < best) best = n - l;
+    }
+    return best;
+}
+
+/* かなに揃えて引用符を落とす */
+static int unquote(const u16 *kraw, int rn, u16 *t)
+{
+    int n = 0;
+    for (int i = 0; i < rn; i++) {
+        const u16 c = kraw[i];
+        if ((c >= 0x300C && c <= 0x300F) || c == 0x201C || c == 0x201D || c == '"' || c == '\'')
+            continue;
+        t[n++] = c;
+    }
+    return n;
+}
+
+static const CmSay *say_find(const CmSay *tab, int tn, const u16 *t, int n)
+{
+    for (int i = 0; i < tn; i++)
+        if (tab[i].kl == n && u16_starts(t, n, 0, cm_jpool + tab[i].ko, n))
+            return &tab[i];
+    return 0;
+}
+
+static void put_cmd(CmdRes *r, const char *s, int n)
+{
+    for (int i = 0; i < n && r->command_len < 159; i++)
+        r->command[r->command_len++] = s[i];
+    r->command[r->command_len] = 0;
+}
+
+/* `動詞 "語"` を送る。復唱 = 「表示形」と唱える など（尾 = UI の文言の番号） */
+static void put_say(CmdRes *r, const CmSay *p, int answer, int tail, int trace)
+{
+    put_cmd(r, answer ? "answer \"" : "say \"", answer ? 8 : 5);
+    put_cmd(r, cm_apool + p->wo, p->wl);
+    put_cmd(r, "\"", 1);
+    r->has_command = 1;
+    put_frag(r->echo, &r->echo_len, 96, 0);                       /* 「 */
+    put_pool(r->echo, &r->echo_len, 96, p->fo, p->fl);
+    put_frag(r->echo, &r->echo_len, 96, tail);
+    r->trace = trace;
+}
+
+/* 口に出す語・呪文なら 1 */
+static int run_say(const u16 *in, int inlen, const u16 *kraw, int rn, CmdRes *r)
+{
+    u16 t[IN_MAX];
+    if (CM_SPEECH_N) {
+        int quoted = 0, answer = 0, said = 0;
+        for (int i = 0; i < inlen; i++)
+            if (in[i] == 0x300C || in[i] == 0x300E || in[i] == 0x201C || in[i] == '"') quoted = 1;
+        int n = unquote(kraw, rn, t);
+        int c = cut_tail(t, n, cm_answer, CM_ANSWER_N, 1);
+        if (c >= 0) {
+            n = c;
+            answer = 1;
+        } else {
+            for (int i = 0; i < 2 && (c = cut_tail(t, n, cm_cast, CM_CAST_N, 1)) >= 0; i++) { n = c; said = 1; }
+        }
+        if (quoted || answer || said || cut_tail(t, n, cm_assert, CM_ASSERT_N, 0) >= 0) {
+            const CmSay *p = say_find(cm_speech, CM_SPEECH_N, t, n);
+            if (p) { put_say(r, p, answer, answer ? 21 : 22, CMD_TR_SPEECH); return 1; }
+        }
+    }
+    if (CM_SPELL_N) {
+        int n = unquote(kraw, rn, t), c;
+        for (int i = 0; i < 2 && (c = cut_tail(t, n, cm_cast, CM_CAST_N, 1)) >= 0; i++) n = c;
+        const CmSay *p = say_find(cm_spells, CM_SPELL_N, t, n);
+        if (p) { put_say(r, p, 0, 20, CMD_TR_SPELL); return 1; }
+    }
+    return 0;
+}
+
+/* 呼びかけの相手。頭が「呼び名 + よ? + 読点」なら、その後ろの位置を *rest に入れて返す（in は前の空白を落としたもの） */
+static const CmSay *actor_of(const u16 *in, int n, int *rest)
+{
+    for (int i = 0; i < (int)CM_ACTOR_N; i++) {                   /* ★長い名前から並んでいる（gen_cmd.py） */
+        const CmSay *a = &cm_actors[i];
+        int k = 0;
+        while (k < a->kl && k < n && kana1(in[k]) == cm_jpool[a->ko + k]) k++;
+        if (k < a->kl) continue;
+        if (k < n && kana1(in[k]) == 0x3088) k++;                 /* よ */
+        if (k < n && (in[k] == 0x3001 || kana1(in[k]) == ',')) { *rest = k + 1; return a; }
+    }
+    return 0;
+}
+
+/* 呼びかけの中の命令を英語にして、頭に `robot, ` を付ける。★中でもう一度の呼びかけは見ない（in_actor） */
+static int in_actor;
+
+static void run_actor(const CmSay *a, const u16 *rest, int rn, int pending_verb, CmdRes *r, int plain)
+{
+    static CmdRes tmp;
+    u16 raw[IN_MAX];
+    const int n = strip(rest, rn, raw);
+    if (!n) {
+        r->trace = CMD_TR_ACTOR_EMPTY;
+    } else {
+        /* そのままで通らなければ、終止形に戻して当たるものを採る（「とれ」→「とる」）。
+           ★逆の順は、命令形らしい語尾の物の名前が動詞に化ける（command.js の注） */
+        in_actor = 1;
+        run(rest, rn, pending_verb, r, plain);
+        if (!(r->has_command && !r->unknown_n) && via_imperative(raw, n, pending_verb, &tmp)) *r = tmp;
+        in_actor = 0;
+    }
+    u16 echo[96];
+    int el = 0;
+    put_pool(echo, &el, 96, a->fo, a->fl);
+    put_frag(echo, &el, 96, 19);                                  /* 、 */
+    put_j(echo, &el, 96, r->echo, r->echo_len);
+    for (int t = 0; t < el; t++) r->echo[t] = echo[t];
+    r->echo_len = el;
+    if (r->trace == CMD_TR_SPELL) {
+        r->has_command = 0;
+        r->command_len = 0;
+        r->trace = CMD_TR_ACTOR_SPELL;
+    }
+    if (!r->has_command) return;
+    /* 頭に「相手, 」を付ける。★「渡せ／よこせ」は話し手に渡させること（`give X` だけでは誰に渡すか足りない） */
+    char inner[160];
+    const int il = r->command_len;
+    int give = il > 5, to = 0;
+    for (int t = 0; t < 5 && give; t++) give = r->command[t] == "give "[t];
+    for (int t = 0; t + 4 <= il; t++)
+        to |= r->command[t] == ' ' && r->command[t + 1] == 't' && r->command[t + 2] == 'o' && r->command[t + 3] == ' ';
+    for (int t = 0; t < il; t++) inner[t] = r->command[t];
+    r->command_len = 0;
+    put_cmd(r, cm_apool + a->wo, a->wl);
+    put_cmd(r, ", ", 2);
+    put_cmd(r, inner, il);
+    if (give && !to) put_cmd(r, " to me", 6);
+    r->trace = CMD_TR_ACTOR;
+}
+
 static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int plain)
 {
     static const u16 NEG1[] = {0x306A, 0x3044};                          /* ない */
@@ -183,16 +389,8 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
         ((int *)r)[i] = 0;
     r->verb_idx = -1;
 
-    /* strip: 句読点と空白を除く(原文の字種は保つ) */
     u16 raw[IN_MAX];
-    int rn = 0;
-    for (int i = 0; i < inlen && rn < IN_MAX; i++) {
-        u16 c = in[i];
-        if (c == 0x3002 || c == 0x3001 || c == 0xFF0E || c == 0xFF0C ||
-            c == 0xFF01 || c == 0xFF1F || is_ws(c))
-            continue;
-        raw[rn++] = c;
-    }
+    int rn = strip(in, inlen, raw);
     if (rn == 0) { r->trace = CMD_TR_EMPTY; return; }
 
     /* 英語のまま(trim して全部 ASCII 印字) */
@@ -244,6 +442,18 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
         }
     }
 
+    /* 呼びかけ → 口に出す語 → 呪文 → 否定（command.js と同じ順。★「こげるな」のような呪文を否定より先に見る） */
+    if (!in_actor) {
+        int a = 0, rest = 0;
+        while (a < inlen && is_ws(in[a])) a++;
+        const CmSay *who = actor_of(in + a, inlen - a, &rest);
+        if (who) {
+            run_actor(who, in + a + rest, inlen - a - rest, pending_verb, r, plain);
+            return;
+        }
+    }
+    if (run_say(in, inlen, kraw, rn, r)) return;
+
     /* 否定は扱えない */
     {
         int neg = (rn >= 2 && u16_starts(raw, rn, rn - 2, NEG1, 2)) ||
@@ -265,6 +475,10 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
     }
 
     const u16 *s = kraw;
+    char digits[IN_MAX];                                          /* 数字の ASCII（NUM_OFF の注） */
+    for (int t = 0; t < rn; t++) digits[t] = kraw[t] < 0x80 ? (char)kraw[t] : ' ';
+    num_j = kraw;
+    num_a = digits;
     int n = rn;
     Tok found[24];
     int nf = 0;
@@ -272,7 +486,7 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
     int i = 0;
     int prev_start = -1, prev_end = -1, prev_role = CMR_NONE;   /* 直前に当たった語（語の途中を食ったかを見る） */
     while (i < n) {
-        const CmLex *hit = word_at(s, n, i);
+        const CmLex *hit = token_at(s, n, i);
         /* ★コマンドにならない語（原簿の「コマンド不適語」）。ここで止めて「知らない」と言う。
            ★**黙って読み飛ばしてはいけない** —— 飛ばすと読みの中の短い語が拾われ、
            「てんじょうをみる」が `look at grate`（錠）になる。打った本人には何が
@@ -286,7 +500,10 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
             r->trace = CMD_TR_NOCMD;   /* ★断片ではなく「宣言された語」。1 字でも名指しする */
             return;
         }
+        CmLex hv;                        /* ★数字の語は使い回しなので、次を引く前に写す（token_at） */
         if (hit) {
+            hv = *hit;
+            hit = &hv;
             prev_start = i;
             i += hit->knl;
             prev_end = i;
@@ -297,7 +514,7 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
                 if (!u16_starts(s, n, i, cm_jpool + pt->po, pt->pl))
                     continue;
                 int next = i + pt->pl;
-                int goes = next >= n || word_at(s, n, next);
+                int goes = next >= n || token_at(s, n, next);
                 for (int q = 0; q < CM_PART_N && !goes; q++)
                     goes = u16_starts(s, n, next, cm_jpool + cm_parts[q].po, cm_parts[q].pl);
                 if (!goes)
@@ -315,7 +532,7 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
             if (role == CMR_NONE) prev_role = CMR_NONE;
             if (nf < 24) {
                 Tok *t = &found[nf++];
-                t->e = hit;
+                t->kind = hit->kind; t->vidx = hit->vidx;
                 t->role = role;
                 t->jo = hit->jo; t->jl = hit->jl;
                 t->fo = hit->fo; t->fl = hit->fl;
@@ -329,13 +546,13 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
             continue;
         }
         int j = i + 1;
-        while (j < n && !word_at(s, n, j)) j++;
+        while (j < n && !token_at(s, n, j)) j++;
         /* ★**語の直後に、助詞をはさまず知らない切れ端が続く** = その語は打った語の途中を食っている（プレイ日記・2026-11-27）。
            「きりかえをまわす」→ 木 + 絵画 で `turn painting`、「したろす」→ 方角の「下」で `down`。ここでは覚えるだけ（入口の run が止める）。
            食われた語はひと続きで見せる。右へは、続けて当たる 1 モーラの語（巣・絵・木）も含める */
         if (!mid_len && prev_end == i && prev_role == CMR_NONE && !starts_particle(s, n, i)) {
             int k = j;
-            for (const CmLex *h = word_at(s, n, k); h && h->knl == 1; h = word_at(s, n, k)) k += h->knl;
+            for (const CmLex *h = token_at(s, n, k); h && h->knl == 1; h = token_at(s, n, k)) k += h->knl;
             for (int t = prev_start; t < k && mid_len < 32; t++) mid_buf[mid_len++] = s[t];
         }
         /* 未知語。を/は/が を背負っていたら「物のつもり」= 送らない */
@@ -363,10 +580,10 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
     Tok *verb = 0;
     Tok pverb;
     for (int t = 0; t < nf && !verb; t++)
-        if (found[t].e->kind == CMK_VERB) verb = &found[t];
+        if (found[t].kind == CMK_VERB) verb = &found[t];
     if (!verb && pending_verb >= 0 && pending_verb < CM_VERB_N) {
         const CmVerb *v = &cm_verbs[pending_verb];
-        pverb.e = 0;
+        pverb.kind = CMK_VERB; pverb.vidx = pending_verb;
         pverb.role = CMR_NONE;
         pverb.jo = v->jo; pverb.jl = v->jl;
         pverb.fo = 0; pverb.fl = 0;        /* 動詞は物ではないので {SAID} には出さない */
@@ -375,7 +592,7 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
         pverb.vehicle = 0; pverb.is_all = 0; pverb.ooff = 0; pverb.on = 0;
         verb = &pverb;
     }
-    int vidx = verb ? (verb->e ? verb->e->vidx : pending_verb) : -1;
+    int vidx = verb ? verb->vidx : -1;
     const CmVerb *vv = vidx >= 0 ? &cm_verbs[vidx] : 0;
 
     Tok *dirs[8];
@@ -383,8 +600,8 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
     Tok *objs[OBJ_MAX];
     int no = 0;
     for (int t = 0; t < nf; t++) {
-        if (found[t].e->kind == CMK_DIR && nd < 8) dirs[nd++] = &found[t];
-        if (found[t].e->kind == CMK_OBJ && no < OBJ_MAX) objs[no++] = &found[t];
+        if (found[t].kind == CMK_DIR && nd < 8) dirs[nd++] = &found[t];
+        if (found[t].kind == CMK_OBJ && no < OBJ_MAX) objs[no++] = &found[t];
     }
 
     /* 方角だけ(WALK / 物なしの CLIMB・DISEMBARK も) */
@@ -393,17 +610,8 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
         /* ★方角だけを送るのに余り（使わない物・知らない言葉）があるなら、命令形かもしれない（「きたへいけ」）。
            終止形に戻してきれいに通るなら、そちらを採る（command.js の viaImperative・2026-11-14）。★戻した形は 2 度戻さない */
         if ((no || r->unknown_n) && !plain) {
-            for (int q = 0; q < (int)CM_IMP_N; q++) {
-                const CmImp *im = &cm_imper[q];
-                if (im->el > rn || !u16_starts(raw, rn, rn - im->el, cm_jpool + im->eo, im->el)) continue;
-                u16 raw2[IN_MAX];
-                int n2 = rn - im->el;
-                for (int t = 0; t < n2; t++) raw2[t] = raw[t];
-                for (int t = 0; t < im->tl && n2 < IN_MAX; t++) raw2[n2++] = cm_jpool[im->to + t];
-                static CmdRes tmp;          /* ★大きいので静的に（戻した形は 2 度戻さないので入れ子は 1 段だけ） */
-                run(raw2, n2, pending_verb, &tmp, 1);
-                if (tmp.has_command && !tmp.unknown_n) { *r = tmp; return; }
-            }
+            static CmdRes tmp;              /* ★大きいので静的に（戻した形は 2 度戻さないので入れ子は 1 段だけ） */
+            if (via_imperative(raw, rn, pending_verb, &tmp)) { *r = tmp; return; }
         }
         for (int t = 0; t < dirs[0]->wl && r->command_len < 159; t++)
             r->command[r->command_len++] = cm_apool[dirs[0]->wo + t];
@@ -432,7 +640,7 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
         }
         if (no) {
             for (int t = 0; t < objs[0]->wl && r->command_len < 159; t++)
-                r->command[r->command_len++] = cm_apool[objs[0]->wo + t];
+                r->command[r->command_len++] = ap(objs[0]->wo)[t];
             r->command[r->command_len] = 0;
             r->has_command = 1;
             r->trace = CMD_TR_NOUN;
@@ -491,7 +699,7 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
     if (!prso && ne) {
         /* 「◯◯以外をとる」= 残り全部 */
         const CmLex *alx = &cm_lex[CM_ALL_LEX];   /* ぜんぶ(ALL_WORDS[0]) */
-        all_tok.e = alx;
+        all_tok.kind = CMK_OBJ; all_tok.vidx = -1;
         all_tok.role = CMR_NONE;
         all_tok.jo = alx->jo; all_tok.jl = alx->jl;
         all_tok.fo = alx->fo; all_tok.fl = alx->fl;
@@ -517,7 +725,7 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
     static char wordbuf[16][OUT_W];
     #define PUSH_W(off, len) do { \
         int L = (len) < OUT_W - 1 ? (len) : OUT_W - 1; \
-        for (int _t = 0; _t < L; _t++) wordbuf[now_][_t] = cm_apool[(off) + _t]; \
+        for (int _t = 0; _t < L; _t++) wordbuf[now_][_t] = ap(off)[_t]; \
         ow[now_] = wordbuf[now_]; owl[now_] = L; now_++; } while (0)
     #define PUSH_S(lit) do { ow[now_] = (lit); owl[now_] = (int)sizeof(lit) - 1; now_++; } while (0)
 
@@ -624,6 +832,9 @@ static void run_core(const u16 *in, int inlen, int pending_verb, CmdRes *r, int 
         PUSH_W(dest->wo, dest->wl);
     }
     if (!prso && !tool && !dest && nbd)
+        PUSH_W(bare_dirs[0]->wo, bare_dirs[0]->wl);
+    /* ★物を方角へ動かす（「機械を南へ押す」= `push machine south`）。動詞が `OBJ OBJ` の形を持つときだけ（command.js・2026-11-15） */
+    else if (prso && !tool && !dest && nbd && has_tok(vv, CMT_OBJ_OBJ))
         PUSH_W(bare_dirs[0]->wo, bare_dirs[0]->wl);
     if (ne) {
         PUSH_S("except");
@@ -746,6 +957,8 @@ static void run(const u16 *in, int inlen, int pending_verb, CmdRes *r, int plain
 {
     u16 saved[32];
     int saved_len = mid_len;
+    const u16 *saved_j = num_j;
+    const char *saved_a = num_a;
     for (int t = 0; t < saved_len; t++) saved[t] = mid_buf[t];
     mid_len = 0;
     run_core(in, inlen, pending_verb, r, plain);
@@ -761,6 +974,8 @@ static void run(const u16 *in, int inlen, int pending_verb, CmdRes *r, int plain
         note_guide(r);
         r->trace = CMD_TR_UNKNOWN;
     }
+    num_j = saved_j;
+    num_a = saved_a;
     mid_len = saved_len;
     for (int t = 0; t < saved_len; t++) mid_buf[t] = saved[t];
 }
