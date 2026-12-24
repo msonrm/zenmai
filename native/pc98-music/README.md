@@ -21,11 +21,15 @@ KAJA さんは 2019-12-25 に PMD / MC / PMP の全ソースを公開し、「�
 明記した（https://github.com/d2lmirrors/pmd のミラー・commit `c620dc95c5e47970e7839cb5f0b7b9ab742d4f46`）。
 `PMD86.COM` / `PMD.COM` / `MC.EXE` はそこから **Zenmai が自分でビルドしたもの**（`build-mc.sh`・アセンブラは UASM）。
 ★1997 年配布のバイナリは「無断の改変・営利使用を禁ず」の別ライセンスなので使わない。
-QuuBee（`tools/pmd_build/`）が同じソースから建てた `PMD86.COM` と **byte 一致**する（下の SHA-256）。
+★建てたあと、末尾を作者の署名（`M.Kajihara(KAJA)`）のところで切ってある（`pmd_trim.py`・`build-mc.sh` が呼ぶ・2026-12-24）。PMD は起動時に
+自分のファイルの最後の 16 バイトが署名かを見て、違うと「ウイルスに侵されている可能性があります」と出す。UASM の `-bin` は、署名のうしろの
+初期値の無い変数 18 バイトを 0 で書き出すので、そのままではこの警告が出る（ver. 0.6.0-beta まで出ていた）。
+QuuBee（`tools/pmd_build/`）が同じソースから建てた `PMD86.COM` とは、**この末尾の 18 バイトだけ違う**（切る前は byte 一致していた）。
+末尾が署名で終わることは `test-pc98.sh` のホストの段が見る。下の SHA-256 は切ったあとのもの。
 
 ```
-PMD86.COM  704a40c518032b5758d76db79772dba9c79e2c2d05eda4a22fd340a46d7a43f0
-PMD.COM    1dab25533ee8ec0f7b613d15085c2f7245540ee379a455648e28f698673ea666
+PMD86.COM  0d3d55e69a43cb2f322c409ddc6f64732108a3aaef79d841d26620c9fb7cf666
+PMD.COM    6dbeed68a0ed02f9365a05852a67cf4e9c8f7a7efd57f01cdd28f0eab609e950
 ```
 
 ## 曲の作りと確かめ方

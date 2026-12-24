@@ -6,15 +6,18 @@
 #
 # ★MC.EXE は曲を作り直すときだけ要る（`.M` は pc98-music/ に置いてあるので、本体を建てるだけなら要らない）。
 #   PMD86.COM / PMD.COM は配る書庫に入れる（pc98-music/ に置いてあるものと byte 一致することを README の SHA-256 で確かめる）。
+# ★常駐ドライバは、建てたあと末尾を署名のところで切る（pmd_trim.py）。UASM の -bin が初期値の無い変数まで 0 で書き出し、
+#   そのままでは PMD が起動時に「ウイルスに侵されている可能性」の警告を出す（2026-12-24）。
 # ★ソースは commit に pin した（QuuBee の tools/pmd_build/build_pmd.sh と同じ版）。1997 配布のバイナリは使わない
 #   （「無断の改変・営利使用を禁ず」の別ライセンス・出どころ = QuuBee の CREDITS.md「PMD」）。
 # ★UASM（MASM 互換）で建てる。OPTASM 用のソースを通すための機械的な補正だけを当てる:
 #   (a) DOS の EOF 等の制御文字を除く (b) 負変位 -N[reg] → [reg-N] (c) 文字列 equate を <...> に
 #   (d) include の大小文字違いに小文字の写しを置く。★出力は `-mz`（DOS の EXE）
-# 前提: gh（認証済）・gcc・make・tar。
+# 前提: gh（認証済）・gcc・make・tar・perl・python3。
 set -e
 cd "$(dirname "$0")"
 OUT="$PWD/pc98-music/.mc"
+TRIM="$PWD/pmd_trim.py"
 [ -f "$OUT/PMD.COM" ] && { echo "$OUT に建て済み（消せば建て直す）"; exit 0; }
 UASM_REF="bffb18461dd541479064990c3b2750ab50ae23e2"
 PMD_REF="c620dc95c5e47970e7839cb5f0b7b9ab742d4f46"
@@ -57,6 +60,7 @@ mkdir "$WORK/src" && tar xzf "$WORK/pmd.tgz" -C "$WORK/src" --strip-components=1
   for f in *.ASM *.INC; do lb=$(echo "$f" | tr A-Z a-z); [ "$f" != "$lb" ] && cp -f "$f" "$lb"; done
   "$WORK/uasm/GccUnixR/uasm" -bin -Zm -Fo=PMD86.COM PMD86.ASM >/dev/null
   "$WORK/uasm/GccUnixR/uasm" -bin -Zm -Fo=PMD.COM PMD.ASM >/dev/null
+  python3 "$TRIM" PMD86.COM PMD.COM
   cp PMD86.COM PMD.COM "$OUT/" )
 rm -rf "$WORK"
 echo "できた: $OUT/{MC.EXE,PMD86.COM,PMD.COM}"
