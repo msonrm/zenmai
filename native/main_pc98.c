@@ -164,7 +164,7 @@ static void die(const char *msg)
 {
     gfx_fini();
     txt_fini();
-    printf("zenmai: VM が止まった (%s)\n", msg);
+    printf("zenmai: the Z-machine stopped (%s)\n", msg);   /* ★DOS の画面は Shift_JIS なので、ここは英語（UTF-8 の日本語は化ける・2026-12-24） */
     exit(1);
 }
 
@@ -356,7 +356,9 @@ static int put_at(int row, int left, const char *s, uint8_t attr, int mark)
 
 static int center(int row, const char *s, uint8_t attr, int mark) { return put_at(row, -1, s, attr, mark); }
 
-/* 起動画面。*wi = 選んだ作品（入るときは初めの選択）。戻り値 1 = ENGLISH / 0 = 日本語。
+/* 起動画面。*wi = 選んだ作品（入るときは初めの選択）。戻り値 1 = ENGLISH / 0 = 日本語 / -1 = ESC で DOS へ戻る。
+ * ★ESC で抜けられるのは起動画面だけ（2026-12-24）。キーは BIOS から読むので、ファンクションキーは字 0 で来て ESC と紛れない。
+ *   遊んでいる途中の ESC は今までどおり読み捨てる（やめるのはゲームの「やめる」）。
  * ★作品が 1 つなら今までと同じ見た目（題 → 日本語 / ENGLISH）。2 つ以上なら題の左右に ← → を出し、←→ で替える。
  * ★訳の無い作品は ENGLISH だけ。パックはあるが story が無い作品は、置くべき story を言って始めさせない */
 static int title_menu(int *wi)
@@ -408,6 +410,9 @@ static int title_menu(int *wi)
         else if ((c == '\r' || c == ' ') && p->story[0]) {
             sel = s;
             break;
+        } else if (c == 0x1B) {
+            sel = -1;
+            break;
         }
     }
     *wi = cur;
@@ -431,7 +436,7 @@ int main(int argc, char **argv)
         script = fopen(argv[2], "rb");
 #endif
     if (argc >= 2 && !script) {
-        printf("zenmai: 台本を開けない\n");
+        printf("zenmai: cannot open the script\n");   /* ★英語（上の die と同じ理由） */
         return 1;
     }
     /* ★画面を切り替える前に作品を並べる（無ければ DOS の画面のまま言って返る） */
@@ -470,8 +475,14 @@ int main(int argc, char **argv)
     txt_init();
     gfx_init();
 #ifndef PC98_HOST
-    if (!script)
+    if (!script) {
         lang_en = title_menu(&wi);
+        if (lang_en < 0) {             /* ★起動画面の ESC = 何もせず DOS へ */
+            gfx_fini();
+            txt_fini();
+            return 0;
+        }
+    }
 #endif
     ZmPack *pack = &works[wi];
     /* ★大きなもの（story・表 = ひと続きで取る）を先に、本文の環（20KB の塊）を後に確保する。
