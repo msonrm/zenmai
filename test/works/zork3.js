@@ -47,6 +47,10 @@ module.exports = {
       ['きんいろのきかいをみなみへおす', 'push temporizer south'], // 物を方角へ押す（PUSH OBJECT OBJECT）
       ['ゆびわをざせきのしたにかくす', 'put ring under seat'],
       ['かぎでせいどうのとびらのじょうをあける', 'unlock bronze door with key'],
+      // --- 「ゔ」で始まる読み（2026-12-24・PR #73。原簿の読みの範囲が ぁ-ん で「ゔ」を含まず、
+      //     「(ゔぁいきんぐせん)」が読みと見なされずに名前へ残っていた = 漢字でもかなでも引けなかった）---
+      ['ヴァイキング船を見る', 'look at boat'],
+      ['ゔぁいきんぐせんをみる', 'look at boat'],
       // --- 数字はそのまま原作へ渡す（2026-11-15。全角も受ける）---
       ['ひどけいを8にまわす', 'turn sundial to 8'],
       ['ひどけいを４にあわせる', 'turn sundial to 4'],
@@ -58,6 +62,15 @@ module.exports = {
     candidates: [
       { say: 'ダイヤルを776にあわせる', label: '時間移動機と日時計', want: ['turn console to 776', 'turn sundial to 776'] },
     ],
+    // ★同じ漏れで、復唱と訳文にも「ヴァイキング船(ゔぁいきんぐせん)」と読みごと出ていた
+    shown: [
+      ['ふねをみる', 'look at boat', 'ヴァイキング船を見る'],
+    ],
+    lines: {
+      '名前に読みが残らない': [
+        ['There is a viking boat here.', 'ここにヴァイキング船がある。'],
+      ],
+    },
     passthrough: { en: 'Endless Stair', ja: '果てしない階段' },
   },
 }
