@@ -83,6 +83,16 @@ notrans = [x for x in notrans if not (x in seen or seen.add(x))]
 
 words = dict(asset.get('words', {}))
 
+# ★形を保って出す行（Zork III の王家の難題の図 `West  +MM .. SS+  East`・translate.js の verbatim・2026-12-24）。
+#   正規表現は C に持ち込まない —— 行の形の判定は translate.c の is_diagram に書いてあり、ここから出すのは置き換える語だけ
+#   （左の語・右の語の順）。★だから JSON の形が変わったら黙って外れないように、ここで止める
+DIAGRAM_RE = r'^\s*(West\s+)?\+(?:[ ]|MM|SS|\?\?|\.\.)*\+(\s+East)?\s*$'
+verbatim = []
+for v in asset.get('verbatim', []):
+    if verbatim or v['re'] != DIAGRAM_RE or set(v['map']) != {'West', 'East'}:
+        raise SystemExit(f'gen_translate: 知らない形の verbatim（translate.c の is_diagram を先に直す）: {v}')
+    verbatim = [('West', v['map']['West']), ('East', v['map']['East'])]
+
 # ---- JA テンプレートを穴参照つきセグメントへ ----
 # JS は out.replace('{'+name+'}', v) を names 順に行う(毎回そのとき先頭の 1 個所だけ)。
 # 同名スロットが複数あっても、names 順に「未消費の最初の {NAME}」へ割り当てれば同じ。
@@ -186,6 +196,8 @@ for en, plen, segs, ja, names, quotes in patterns:
             ja_n += 1
     pats_out.append((seg_off, en_n, ja_n, 1 if 'ECHO' in names else 0))
 
+verb_rows = [(*en_off(en), *ja_off(ja)) for en, ja in verbatim]
+
 nt_rows = []
 for s in notrans:
     o, l = en_off(s)
@@ -203,6 +215,7 @@ emit('translate', 'TR', 'gen_translate.py', [TrPair, TrSeg, TrPat], [
     Table('tr_segs', TrSeg, segs_out),
     Table('tr_pats', TrPat, pats_out, 'TR_PATS_N'),
     Table('tr_notrans', TrPair, [(o, l, 0, 0) for o, l in nt_rows], 'TR_NT_N'),
+    Table('tr_verbatim', TrPair, verb_rows, 'TR_VERBATIM_N'),
 ], head_extra='enum { TRK_LIT, TRK_HOLE, TRK_QHOLE, TRK_JLIT, TRK_JREF };\n'
               'enum { TRF_ECHO = 1, TRF_VERB = 2, TRF_SAID = 4 };\n',
    sec_path=sec_path(), here=HERE)

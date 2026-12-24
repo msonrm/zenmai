@@ -10246,3 +10246,7 @@ static const TrPair tr_notrans_a[] = {
   {111896,46,0,0}
 };
 const TrPair *tr_notrans = tr_notrans_a; unsigned tr_notrans_n = 30;
+static const TrPair tr_verbatim_a[] = {
+  {0,0,0,0}
+};
+const TrPair *tr_verbatim = tr_verbatim_a; unsigned tr_verbatim_n = 0;
