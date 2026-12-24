@@ -170,6 +170,27 @@ static void die(const char *msg)
 
 /* ---- 入力 ---- */
 
+/* ★入力欄に収まる幅（桁）。＞ の後ろから本文の右端（COL_R）まで = 62 桁 = 全角 31 字（2026-12-24）。
+ *   以前は KI_MAX（36 字）まで受けていたので、全角で 32 字を越えると右の縁の上まで描かれ、
+ *   キャレット（グラフィックの線・切り取りが無い）は画面の右端を越えて左端の次のラスタへ回り込んだ。
+ *   ★打鍵 1 つで幅が何桁増えるかはローマ字の表しだい（kya → きゃ）なので、打ってから測り、越えたら打つ前に戻す */
+enum { IN_COLS = COL_R - (COL_L + 2) };
+static int in_width(const KiLine *l)
+{
+    int w = l->np;                     /* 組み立て途中のローマ字は 1 字 1 桁 */
+    for (int i = 0; i < l->n; i++)
+        w += txt_cells(l->buf[i]);
+    return w;
+}
+static void key_fit(int c, int caps)
+{
+    KiLine keep;
+    memcpy(&keep, &line, sizeof keep);  /* ★Watcom 1.9 でも素直に通る形（構造体の代入より確か） */
+    ki_key(&line, c, caps);
+    if (in_width(&line) > IN_COLS)
+        memcpy(&line, &keep, sizeof keep);
+}
+
 /* 台本の 1 行（UTF-8）を入力欄へ。戻り値 0 = 台本の終わり。
    ★`#!keys` の後は 1 字ずつ打鍵として ki_key を通す（キーボードと同じ道）。半角カナはカナキーの打鍵。
    ★`#!line 文` は文をそのまま本文に流して次の行へ進む（VM は回さない） */
@@ -206,9 +227,9 @@ static int script_line(FILE *f)
             if (!keys) {
                 if (line.n < KI_MAX) line.buf[line.n++] = t[i];
             } else if (t[i] >= 0xFF61 && t[i] <= 0xFF9F) {
-                ki_key(&line, t[i] - 0xFF61 + 0xA1, 0);    /* 半角カナ → カナキーの打鍵 */
+                key_fit(t[i] - 0xFF61 + 0xA1, 0);           /* 半角カナ → カナキーの打鍵 */
             } else {
-                ki_key(&line, t[i], 0);
+                key_fit(t[i], 0);                          /* ★幅の制限もキーボードと同じ道 */
             }
         }
         ki_commit(&line);
@@ -293,7 +314,7 @@ static void key_line(void)
         if (c == 0x08)
             ki_backspace(&line);
         else if (c && c != 0x1B)       /* ★ESC とファンクションキー（字 0）は読み捨てる */
-            ki_key(&line, c, kbd_caps() || lang_en);   /* ★CAPS は打ったときに読む。英語面は表を通さない */
+            key_fit(c, kbd_caps() || lang_en);        /* ★CAPS は打ったときに読む。英語面は表を通さない。欄の幅で止める */
         draw_input(1);
     }
     draw_input(0);

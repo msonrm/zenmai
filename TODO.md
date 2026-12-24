@@ -174,7 +174,8 @@
 > - ✔（C に移した・2026-11-27）**修飾語の付いた名前は別名まで数えて形容詞を添える**（黒い書物 → `large book`・燃え尽きたランタン → `rusty lantern`）—— `command.js` の `nounAny` / `modified`。C は裸の名詞（2026-11-27）
 > - 語彙と訳のデータ（2026-11-27・印字）: SCRIPT = 印字する・印刷する・プリント、UNSCRIPT = 〜をやめる（3 作品）・印字の始まりと終わりの文の訳（3 作品）—— C の生成物とパックを作り直す。
 >   ★native の側で SCRIPT が何をするか（記録の出力先）は見ていない
-> - 語彙と訳のデータ（2026-11-27）: 下ろす・降ろす（LOWER）・上げる・引き上げる（RAISE）・膨らます（INFLAT）を 3 作品に、振る = WAVE のみ（Zork I・III）、浮標・ブイ・黒い本・鎖（PSEUDO の CHAIN）を Zork I に、
+> - ★わざと追わないもの（2026-12-24）: 印字（SCRIPT / UNSCRIPT）は Web だけ。native は `gen_cmd.py` の `WEB_ONLY` で不適語 + 案内にする（上の 3 の ①）
+- 語彙と訳のデータ（2026-11-27）: 下ろす・降ろす（LOWER）・上げる・引き上げる（RAISE）・膨らます（INFLAT）を 3 作品に、振る = WAVE のみ（Zork I・III）、浮標・ブイ・黒い本・鎖（PSEUDO の CHAIN）を Zork I に、
 >   機械の部屋の「切替」→「スイッチ」（Zork I の完成行 2 つと断片 1 つ）—— C の生成物とパックを作り直す
 
 ## ★★1. PortMaster への申請
@@ -215,6 +216,14 @@ Microsoft Open Source Programs Office / Team Xbox / Activision）。story ファ
 
 ## 3. PC-98 版
 
+- ★★**ver. 0.6.0-beta の準備（2026-12-24・PR）**: 10 月からの Zork I の訳・語彙・入力の直し（11-27 に C が追いついた分）を載せて出し直す。
+  同じ版に入れた直し（msonrm の判断 = レビューの「高」と PC-98 の「中」2 件をまとめて出す）:
+  ① **印字（SCRIPT / UNSCRIPT）は native では動詞にしない** —— MojoZork は記録の流れを扱わないので、送ると原作が「記録する」と答えて何も残らなかった。
+  `gen_cmd.py` の `WEB_ONLY` がコマンド不適語 + 案内（「この版では印字できない」）へ回す。★JS（Web）は印字するので、JS ↔ C の照合は
+  印字・印刷・プリントを含む 63 件（Zork I のコーパス 4,127 件中）でわざと食い違う。ほかは一致
+  ② **入力欄は 62 桁（全角 31 字）まで**（`main_pc98.c` の `IN_COLS`）—— KI_MAX（36 字）まで受けていたので右の縁にはみ出し、キャレットが左端へ回り込んだ。検査 = `pc98-test/long.txt`
+  ③ **セーブは `<作品>.TMP` に書いてから差し替える**（`save_dos.c`）—— 直に書いていたので失敗すると前のセーブまで消えた。書き切れないとき `fclose` を飛ばしていたのも直した。
+  ★残り（msonrm の開発機で）: `sh native/test-pc98.sh`（EXE・QuuBee）→ `sh native/pack-pc98.sh` → Release `pc98-v0.6.0-beta`（README.TXT の日付は出す日に合わせる）
 ★**ver. 0.5.1-beta を公開した**（2026-10-01・0.5.0-beta のキャレットの跡を直した・[Release `pc98-v0.5.1-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.5.1-beta)。0.5.0-beta = 画面の仕上げ・0.4.0-beta = 曲を PMD 化・部屋ごとの曲・
 pre-release。0.2.0-beta は 2026-09-29・0.1.0-beta は 2026-09-28）。★**正典は `docs/pc98-port-plan.md`**（段の表・決めたこと・末尾の「次にやること」）。
 

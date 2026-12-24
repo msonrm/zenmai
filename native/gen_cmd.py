@@ -16,6 +16,23 @@ from ctab import Struct, Table, emit, sec_path, work_name
 HERE = Path(__file__).parent
 asset = json.loads((HERE.parent / 'assets' / f'{work_name()}-cmd.json').read_text())
 
+# ★Web だけの動詞（レシートに印字 = SCRIPT / UNSCRIPT）は native では動詞にしない（2026-12-24・msonrm の判断）。
+#   native には印字の先が無い（MojoZork は記録の流れを扱わない）ので、送ると原作が「記録する」と答えて何も残らない。
+#   ★語は消さずに**コマンド不適語 + 案内**へ回す ——「知らない言葉」で突き放さず、この版ではできないと言う。
+#   ★gen_ui.py の WEB_ONLY（手引きに出さない）と同じ組。JS（Web）は印字するので、JS ↔ C の照合はこの 2 語で食い違う（わざと）
+WEB_ONLY = {
+    'SCRIPT': 'この版では印字できない。レシートに印字できるのは Web 版だけ',
+    'UNSCRIPT': 'この版では印字していない。レシートに印字できるのは Web 版だけ',
+}
+for _key, _note in WEB_ONLY.items():
+    _v = asset.get('verbs', {}).pop(_key, None)
+    if not _v:
+        continue
+    for _w in _v.get('words', []):
+        asset.setdefault('nocmd', []).append({'form': _w['form'], 'yomi': list(_w.get('yomi', []))})
+        for _ja in [_w['form']] + list(_w.get('yomi', [])):
+            asset.setdefault('guide', {}).setdefault(_ja, _note)
+
 # ---- 日本語共通の語の表 ----
 # ★出どころは `assets/japanese.json` の 1 つだけ（`src/command.js` も同じファイルを読む。2026-11-14 に、ここにあった写しをやめた）。
 #   名前はそのまま残す —— `gen_data.py`・`gen_ui.py` が `gen_cmd.DIRS` などを import している
