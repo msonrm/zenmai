@@ -14,7 +14,7 @@
 # 要るもの: build-pc98.sh の道具一式・node・QuuBee のリポジトリ（QB_DIR、既定 ~/development/qb）
 #
 # ★`ZM_HOST_ONLY=1 sh test-pc98.sh` = **ホストの段だけ**（Watcom も QuuBee も node も要らない・CI が流す・2026-12-24）。
-#   入る: かな入力・組み方・テーマ・story の探し方・台本をホストで流す（落ちない・記録が出る）・セーブの名前・romaji = kana。
+#   入る: かな入力・PMD の末尾・組み方・テーマ・story の探し方・台本をホストで流す（落ちない・記録が出る）・セーブの名前・romaji = kana。
 #   外れる: EXE・MAG の突き合わせ（QuuBee のデコーダ）・QuuBee との記録の一致・拡張 1MB・起動画面の曲。
 #   ★ホストの段は JS と C を突き合わせないので、「C は節目まで遅れてよい」（CLAUDE.md）とぶつからない
 set -e
@@ -23,6 +23,8 @@ sh build-pc98.sh >/dev/null
 # かな入力の核（打鍵 → 入力欄の字）
 cc -std=c11 -Wall test_kana_input.c kana_input.c kana_input_data.c -o pc98-out/test_kana_input
 pc98-out/test_kana_input || exit 1
+# 配る常駐ドライバの末尾（余分なバイトがあると、PMD が起動時にウイルスの警告を出す）
+python3 pmd_trim.py --check pc98-out/PMD86.COM pc98-out/PMD.COM || exit 1
 # 本文の組み方（禁則・ぶら下げ・英字の語・ふりがなの位置）
 # 縁の絵柄（.MAG）の復号を QuuBee のデコーダと突き合わせる（★MAG は圧縮のある形で作ってある）
 if [ -z "$ZM_HOST_ONLY" ]; then
