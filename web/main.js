@@ -303,6 +303,7 @@
       $('score').textContent = jaStatus(m ? m[2] : '')
     },
     update() {
+      restoring = false      // ★ここまで来たら復帰は済んだ（失敗なら ZVM はその前に記録を消している）
       // ★ゲーム自身が入力待ちの前に `>` を印字する。こちらは入力欄に自前の
       //   プロンプトを持っているので、二重に出さないよう落とす
       const rest = strip(tr.flush())
@@ -355,7 +356,8 @@
       if (Glk.waitingFor() === 'line' && !trial) autosave()
       // ★1 手ぶんをレシートへ（印字する = 原作の SCRIPT のあいだだけ）
       if (Glk.waitingFor() && !trial) flushTurn()
-      $('input').disabled = Glk.waitingFor() !== 'line'
+      // ★文字を待っているときも欄は使える（Enter で進む = send が submitChar に回す）。v3 の原作は文字を待たないが、表示と揃える
+      $('input').disabled = !Glk.waitingFor()
       $('input').placeholder = Glk.waitingFor() === 'char' ? '何かキーを（Enter で進む）' : hint()
       refocus()
     },
@@ -424,6 +426,12 @@
   // 画面の段落は**終わりの 60 個**だけ覚える（描いたままの HTML。ふりがなの入切は CSS なので、そのまま戻せる）
   function snapScreen() {
     return Array.from(screen.children).slice(-60).map((el) => ({ t: el.tagName, c: el.className, h: el.innerHTML }))
+  }
+  let restoring = false   // 本文を描き戻し、VM の復帰がまだ済んでいない（最初の update で済む）
+  function unrestoreScreen() {
+    screen.textContent = ''
+    para = null
+    fresh.length = 0
   }
   function restoreScreen(list) {
     for (const d of list) {
@@ -890,12 +898,6 @@
   })
 
   // ★言語の設定を反映してから始める（訳の素通しは最初の 1 行目から効かせる必要がある）
-  const bindLangSelect = (id, apply, value) => {
-    const el = $(id)
-    if (!el) return
-    el.value = value
-    el.addEventListener('change', () => apply(el.value))
-  }
   applyBodyLang()
 
   // ★作品ごとの URL では、言語の設定（メニューで選んだもの）を反映したら**すぐ始める**。
@@ -914,16 +916,22 @@
     //   `save_allstate` / `restore_allstate`。★画面（本文の段落）は VM の外なので、ここで一緒に覚えて描き戻す
     const Dialog = {
       streaming: false,
-      autosave_read() {
+      autosave_read(sig) {
         const j = store.get(AUTO)
         if (!j) return null
         try {
           const d = JSON.parse(j)
-          if (d.screen) restoreScreen(d.screen)
+          // ★**別の story の記録は使わない**（2026-12-24）。ZVM が渡す識別（story の頭の 30 バイト）と、覚えたときの識別を突き合わせる。
+          //   枠は作品ごとだが、story を差し替えたら（版が変わったら）古い記録で VM の中身を壊してしまう
+          if (d.sig !== sig || !d.vm) { store.del(AUTO); return null }
+          if (d.screen) { restoreScreen(d.screen); restoring = true }
           return d.vm
         } catch (e) { store.del(AUTO); return null }
       },
       autosave_write(sig, data) {
+        // ★ZVM は復帰に失敗すると `autosave_write(sig, null)` で記録を消して最初から始める。そのときは
+        //   **描き戻した本文も消す**（残すと、続きのふりをした古い画面の下で最初から始まる・2026-12-24）
+        if (!data && restoring) { restoring = false; unrestoreScreen() }
         if (!data) { store.del(AUTO); return }
         // ★書けなくても遊べる（容量・保存を切ったブラウザ）。続きが残らないだけ
         store.set(AUTO, JSON.stringify({ sig, vm: data, screen: snapScreen() }))
@@ -932,8 +940,6 @@
     vm.prepare(story, { vm, Glk, GlkOte: null, Dialog, do_vm_autosave: true })
     Glk.init({ vm })
   }
-
-  function show2() {}   // （予約）ゲームパッド入力はここに繋ぐ
 
   // ================= トップページ（作品を選ぶメニュー）=================
   // ★ここでは**ゲームも訳も読まない**。選んだ言語と作品を覚え、「はじめる」で `?work=` の URL へ移るだけ
