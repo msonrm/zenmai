@@ -6,7 +6,9 @@
 #   sh test-pc98.sh            # 建ててから流す。画面は pc98-out/<台本>-1x.png に残る
 #
 # ★QuuBee は**拡張メモリ 2MB**で流す（動かすのに要るものの下限。本体が要るメモリを増やしたらここで気付く）。
-# 台本: ../test/walkthrough.txt（英語 358 手・350 点で結末まで）と pc98-test/*.txt（かなで打つもの・ローマ字の打鍵で打つもの）。
+# 台本: 通し（../test/walkthrough*.txt に頭書きを足して作る walk-*.txt）と pc98-test/*.txt（かなで打つもの・ローマ字の打鍵で打つもの）。
+# ★通しは乱数の種を Web 版の検査（test/run-walkthrough.js）と同じにして流し、**最後の場所と得点まで見る**（2026-12-24）。
+#   種を固定していなかったあいだは、Zork I の通しが途中で死んでいても「落ちない・記録が同じ」だけで通っていた
 # その前に、かな入力の核（test_kana_input）と本文の組み方（test_render_pc98）をホストで確かめる。
 # pc98-test/layout.txt は組み方を画面で見るための台本（#!line）—— 画面は pc98-out/layout-1x.png。
 # 要るもの: build-pc98.sh の道具一式・node・QuuBee のリポジトリ（QB_DIR、既定 ~/development/qb）
@@ -77,11 +79,20 @@ story_case "パックの無い story（ZORK2.Z3）を英語で遊ぶ" ok pc98-te
 [ -s "$TMP/story/ZORK2.SAV" ] && echo "OK  story: パックの無い story のセーブは ZORK2.SAV" || { echo "NG  story: ZORK2.SAV が無い"; fail=1; }
 rm -f "$TMP/story/"*
 story_case "作品が 1 つも無い → 置くものを言う" "no game here"
-for s in ../test/walkthrough.txt pc98-test/*.txt; do
+# 通しの台本を作る（`#` の行 = JS の検査用の指示は、台本では注釈として飛ぶ）
+walk() {   # 名前 作品 手の列 [頭に足す行]
+    { [ -z "$4" ] || echo "$4"; echo "#!work $2"; echo "#!seed 0x5EED5EED"; grep -v '^//' "../test/$3"; } > "$TMP/$1.txt"
+}
+walk walk-zork1 ZORK1 walkthrough.txt '#!english'
+walk walk-zork1-ja ZORK1 walkthrough-zork1-ja.txt
+walk walk-zork2 ZORK2 walkthrough-zork2.txt '#!english'
+walk walk-zork3 ZORK3 walkthrough-zork3.txt '#!english'
+for s in "$TMP"/walk-*.txt pc98-test/*.txt; do
     name=$(basename "$s" .txt)
+    case "$s" in /*) src=$s;; *) src=$PWD/$s;; esac
     mkdir -p "$TMP/$name/host"
     cp pc98-out/*.ZMP pc98-out/*.Z3 pc98-out/*.INI "$TMP/$name/host/"     # ★作品 = パック + story（pack.h）。全部置く
-    ( cd "$TMP/$name/host" && "$OLDPWD/pc98-out/zenmai-host" "$OLDPWD/$s" ) >"$TMP/$name/host.txt" 2>&1 \
+    ( cd "$TMP/$name/host" && "$OLDPWD/pc98-out/zenmai-host" "$src" ) >"$TMP/$name/host.txt" 2>&1 \
         || { echo "NG  $name: ホスト版が落ちた"; cat "$TMP/$name/host.txt"; fail=1; continue; }
     if [ -n "$ZM_HOST_ONLY" ]; then
         if [ -s "$TMP/$name/host/ZENMAI.LOG" ]; then echo "OK  $name: ホストで $(wc -l < "$TMP/$name/host/ZENMAI.LOG") 行"
@@ -98,6 +109,25 @@ for s in ../test/walkthrough.txt pc98-test/*.txt; do
         fail=1
     fi
 done
+# ★通しが着いた所（最後の状態行 = 部屋と「得点/手数」）。VM が食い違うと途中で死ぬか、結末に着かない
+walk_end() {   # 名前 部屋 得点/手数
+    got=$(grep -e '^# ' "$TMP/$1/host/ZENMAI.LOG" | grep -v -e '^# theme' -e '^# music' -e '^# picture' | tail -2 | tr '\n' ' ')
+    if [ "$got" = "# $2 # Score: $3 " ]; then echo "OK  $1: $2・$3"; else echo "NG  $1: 期待 $2・$3 / 実際 $got"; fail=1; fi
+}
+walk_end walk-zork1 "Stone Barrow" 350/362
+walk_end walk-zork1-ja 石塚 350/362
+walk_end walk-zork2 "Room of Blue Mist" -20/269   # ★手の列は途中まで。得点が負の表示（-20 が 65516 と出ていた）もここで見る
+walk_end walk-zork3 "Treasury of Zork" 7/266       # 結末。`master, stay` が通らないと着かない
+# ★区切りの字（. , "）と、続いた空白（pc98-test/separators.txt）
+sep_case() {   # 打った行 返事に出るはずの文
+    if grep -F -x -A3 -e "＞$1" "$TMP/separators/host/ZENMAI.LOG" | grep -q -F -e "$2"; then echo "OK  区切り: $1"; else echo "NG  区切り: $1 → $2 が出ない"; fail=1; fi
+}
+sep_case 'open mailbox. take leaflet' 'Taken.'
+sep_case 'drop leaflet, mailbox' "You don't have the small mailbox."
+sep_case 'drop leaflet' 'Dropped.'
+sep_case 'take   leaflet' 'Taken.'
+sep_case 'say "hello"' 'Hello.'
+sep_case 'abcdefghijk1' "I don't know the word"
 # 参考: 拡張 1MB でも日本語の台本が通るか（★1MB は目標ではないので落とさない。届かなくなったら気付くための表示。
 #   確保の順番を変えると届かなくなる —— 大きなもの（story・表）を先に、本文の環の塊を後に・段 8）
 if [ -z "$ZM_HOST_ONLY" ] && PC98_EXTMEM=1 node pc98_run.js pc98-test/kana.txt "$TMP/kana/qb1" >/dev/null 2>&1 \

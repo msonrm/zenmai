@@ -71,7 +71,8 @@ Release のタグは `pc98-vX.Y.Z`（PS1 版は `ps1-vX.Y.Z`）。
 - QuuBee（ブラウザの PC-98）= `~/development/qb`。headless の土台は `tools/lib/machine.js`
   （`pc98_run.js` / `pc98-mock/shot.js` が使う）
 - 字のコード（UTF-16 → 漢字 ROM）の正典は `native/pc98_jis.py`
-- 台本（`native/pc98-test/*.txt`・`ZENMAI /S 台本`）の記法: `#!english`（頭・英語面）/ `#!work ZORK2`（頭・作品。無ければ一覧の最初）/ `#!keys`（以降を打鍵として流す）/
+- 台本（`native/pc98-test/*.txt`・`ZENMAI /S 台本`）の記法: `#!english`（頭・英語面）/ `#!work ZORK2`（頭・作品。無ければ一覧の最初）/
+  `#!seed 0x5EED5EED`（頭・乱数の種。`test/run-walkthrough.js` と同じ種 = 同じ展開。通しの検査 `walk_end` が使う）/ `#!keys`（以降を打鍵として流す）/
   `#!line 文`（文をそのまま本文に流す = 組み方を画面で見る）
 - ★作品は焼き込まず、**パック `ZORK1.ZMP`**（`gen_pack.py` が作る・書式の正典もそこ）を起動時に読み、
   パックが持つ識別で **story `ZORK1.Z3`** を横から探す。★story はパックに入れない（story を分けた意図）。★ただし**パックの TRAN 節は訳の照合キーとして英語の原文を持つ**ので、原作が再配布不可なら訳の束も配れない（2026-10-05 に確認・`docs/translation-guide.md` の 6.4）。
