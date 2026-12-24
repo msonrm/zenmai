@@ -302,7 +302,7 @@ Zork I は暗黙にこうなっていた（地の文 80 行中 79 行が句点�
    **`assets/<作品>-ja.json`・`<作品>-cmd.json` を作品ごとに持てるようにする**。いま `web/main.js`・`build.mjs`・`gen_translate.py`・`gen_cmd.py`・`gen_ruby.py`・
    `pc98_jis.py`・`test/run-*.js`・`build.sh` / `build-sdl.sh`（`story.bin`）が `zork1` を固定で読んでいる（grep 済み）。
    ★PC-98 は既に作品をファイルで渡す形なので、`gen_*.py` に**作品名の引数**を足し、`gen_pack.py` へ `--sec` で束ねればよい。
-3. ★**（一部済）`pc98_jis.py --work 名前`（繰り返せる）で、作品の訳・語彙の字が漢字 ROM に全部あるかを見る**。パックを作る段（`gen_pack.py`）への組み込みは残り。
+3. ★**（済・2026-12-24: 既定で 3 作品とも見る。`build-pc98.sh` がパックを作る前に流し、引けない字があれば止まる）`pc98_jis.py --work 名前`（繰り返せる）で、作品の訳・語彙の字が漢字 ROM に全部あるかを見る**。パックを作る段（`gen_pack.py`）への組み込みは残り。
    **字の範囲の検査を `gen_pack.py` の側へ**（`TODO.md` の F の前提）。`pc98_jis.py` は `assets/zork1-*.json` の字しか見ない。
    訳に JIS X 0208 に無い字（異体字・記号）が入るとパックを作ってから分かる。**パックを作るときに作品の訳の字を数えて、引けなければ落とす**。
 4. **`command.js` / `cmd.c` の Zork I 固有の手当てを棚卸し**（`swim`・`disembark`・箱・舟）。作品ごとの表へ出せるものは出す。

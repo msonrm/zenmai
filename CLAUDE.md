@@ -1,7 +1,7 @@
 # Zenmai —— 作業の手引き
 
 Zork I（Z-machine）を日本語で読み、日本語で打つ。版はブラウザ（`web/` + `src/`）・SDL2（PortMaster）・PS1（★凍結）・
-PC-98（ver. 0.5.1-beta を pre-release で公開・Zork II / III を英語で同梱・作品はパック + story のファイル・実機の報告待ち）。
+PC-98（ver. 0.5.1-beta を pre-release で公開。main は 0.7.0-beta の準備 = Zork II / III も日本語・作品はパック + story のファイル・実機の報告待ち）。
 
 ## まず読むもの
 
@@ -15,7 +15,7 @@ PC-98（ver. 0.5.1-beta を pre-release で公開・Zork II / III を英語で�
 
 - ★**訳・語彙・ルビの挙動の正典は JS**（`src/translate.js` / `src/command.js` / `src/ruby.js`）。`native/` の C は移植。
   ★**訳・語彙は Web（JS）で進め、native は節目でまとめて追う**（msonrm 2026-11-13）—— データだけでなく**挙動の変更も、節目まで C に入れない**。
-  節目 = Zork II・III の日本語を native に載せるとき（`TODO.md`）。理由: 1 件ごとに C・生成物・パックがついて回ると、Zork III の訳が進まない。
+  ★節目 = Zork II・III の日本語を native に載せるとき → **2026-12-24 に追いついた**（3 作品とも差 0 件。わざと外した印字だけ残る）。次の節目までは同じ約束で、また遅れてよい（`TODO.md`）。理由: 1 件ごとに C・生成物・パックがついて回ると、Zork III の訳が進まない。
   ★そのあいだ **JS ↔ C の照合（`cmd_ref.js` ↔ `cmd_test_host`・`test_translate`）は食い違っていてよい**（赤は「C が遅れている」で、壊れたのではない）。
   ★ただし **Zork I は 2026-11-27 に C が追いついた**（PortMaster 版の更新で、Zork I に効く分を移した = 照合の差 0 件）。PortMaster 版を出し直すときは、Zork I の差が 0 に戻っているかを見る
   ★C に入れていない挙動の変更は **`TODO.md` の「native が追うもの」に 1 行ずつ残す**（節目で拾う一覧。残さないと何を移すか分からなくなる）。
@@ -51,7 +51,7 @@ PC-98（ver. 0.5.1-beta を pre-release で公開・Zork II / III を英語で�
 | SDL2 | `sh native/build-sdl.sh` | `native/test-wrap.sh`・`test-glyph.sh`・`test-face.sh`（PS1 の模擬に頼らない 3 本）。★入力・やめる・セーブ・オプションは記録方式の検査を作るまで網が無い |
 | PS1（凍結） | `sh native/build.sh` | 流さない。`test-sdl.sh`・`test-entry.sh`・`test-quit.sh`・`test-save.sh`・`test-options.sh` は PS1 の模擬 `sim.py` に頼る（5 本で 30 分近く）ので、ふだんの検査から外した |
 | 訳・語彙（JS・Web） | | **`npm test`**（全作品・約 8 秒。`npm test -- zork2` で作品を選ぶ）。1 本ずつは `WORK=zork2 node test/run-cmd.js` など。★作品ごとの固定表・手の列は `test/works/<作品>.js`（検査の本体に作品名を書かない） |
-| 訳・語彙（C） | | `native/test_translate.c`・`native/cmd_test_host.c`（JS の記録と照合） |
+| 訳・語彙（C） | | **`sh native/test-cmd.sh`**（コマンド変換）・**`sh native/test-translate.sh`**（訳）—— どちらも 3 作品を JS と照合・数秒。`native/test_translate.c` は打った語の差し込みの固定表 |
 | PC-98 | `sh native/build-pc98.sh` | `sh native/test-pc98.sh`（数秒。打鍵と組み方のホスト検査 + 台本をホストと QuuBee で流して記録を突き合わせる） |
 
 ★**CI**（`.github/workflows/test.yml`・2026-12-24）が流すのは 2 本: `npm test`（`web/` と、`build.mjs` で作った `dist/` = `ZENMAI_ROOT=dist`）と、
@@ -79,7 +79,7 @@ Release のタグは `pc98-vX.Y.Z`（PS1 版は `ps1-vX.Y.Z`）。
   ★訳・語彙・ふりがなの表もパックの節（書式の正典 = `ctab.py`）。PC-98 は `*_data.c` の代わりに `*_tab.c` + `tabload.c` を links する。
   ★表の形や UI の文言（`gen_cmd.py` の `UI_FRAGS`）を変えたらパックも作り直す（要約値が違うと本体が断る）
   `pc98-out/` に EXE と並べて置く（`pc98_run.js`・`test-pc98.sh`・`pack-pc98.sh` はそうしている）。セーブは作品ごと（`ZORK1.SAV`）。
-  ★起動画面はカレントディレクトリの作品を並べる（`pack_list`）。Zork II・III（`vendor/zork2`・`zork3`・MIT）は訳が無いので英語だけ。
+  ★起動画面はカレントディレクトリの作品を並べる（`pack_list`）。Zork II・III（`vendor/zork2`・`zork3`・MIT）も 2026-12-24 に訳つきのパックにした（節が揃うと日本語が選べる）。
   ★確保の順番: 大きなもの（story・表）を先に、本文の環の塊を後に（逆だと拡張 1MB で表が取れない）
 - ★**起動画面の曲は PMD が鳴らす**（`pc98_music.c` が常駐の PMD に `.M` を渡す。自前の FM 直叩きは無い）。曲の作り直し =
   `python3 gen_canon_mml.py` → `node mc98.js pc98-music/CANON.MML`（MC.EXE は `sh build-mc.sh`・KAJA 氏の自由公開ソースから）。
@@ -89,6 +89,6 @@ Release のタグは `pc98-vX.Y.Z`（PS1 版は `ps1-vX.Y.Z`）。
   検査は `test_theme.c`・`test_mag.c` + `test-mag.js`）。★グラフィックの線（キャレット・▼）はテキストを消しても残るので、描き直すときは前の線を自分で消す
 - ★配る書庫の `README.TXT` は PC-98 時代の流儀（NEC 罫線の枠・76 桁）。**台本 `native/pc98-readme.txt` を直し**、`fmt_readme.py` が折る（生成物を手で直さない）
 - ★曲・絵はパックに入れない（外のファイル + 作品ごとの `.INI`・計画書の「次にやること」）
-- 必要なメモリは像 約 262KB + 起動後に約 620KB（★要件は拡張 2MB。1MB は目標から外したが、今は QuuBee の 1MB でも動く ——
+- 必要なメモリは像 約 262KB + 起動後に約 620KB（Zork I の実測。Zork II は表が約 50KB 大きい = 計算で約 670KB。★要件は拡張 2MB。1MB は目標から外したが、今は QuuBee の 1MB でも動く ——
   測った境目と、大きなものを 59KB 以下の塊で取る理由は `docs/pc98-port-plan.md` の「段 8」）
 - ★PS1 版との共有は重視しない（実験的な実装・msonrm 2026-09-29）。★PS1 版は 2026-11-13 に凍結したので、共有の C を触っても PS1 の検査は流さない

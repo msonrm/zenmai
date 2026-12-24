@@ -5,7 +5,7 @@
 
 - 区点を総なめして、euc_jp と cp932 の**両方の読み**を同じ位置へ落とす。
   ★cp932 でしか引けない形（`～` U+FF5E・`−` U+2212・13 区の NEC 特殊文字）もこれで入る
-- `—` U+2014 はどちらにも無いので `―` U+2015 に寄せる
+- `—` U+2014 はどちらにも無いので `―` U+2015 に寄せる。`ゔ` U+3094 も `ヴ` U+30F4 に寄せる（「ヴァイキング船」の読み）
 - JIS → 漢字 ROM の位置は下の 2 つの入れ替え表（QuuBee の makefont.cjs と同じ）。
   ★**QuuBee の上では画素まで一致を確認済み**（pc98-mock）。実機の ROM での並びは未確認
 
@@ -74,6 +74,7 @@ def rom_table():
                 for u in _names(hi, lo):
                     _ROM.setdefault(ord(u), rom_of_jis((hi << 8) | lo))
         _ROM[0x2014] = _ROM[0x2015]          # — → ―
+        _ROM[0x3094] = _ROM[0x30F4]          # ゔ → ヴ（ひらがなの ゔ は JIS X 0208 に無い。かな入力も gen_kana_input.py で寄せている）
     return _ROM
 
 
@@ -85,8 +86,8 @@ def rom_of(ch):
 def main():
     t = rom_table()
     need = set()
-    # ★`--work 名前` を繰り返せる（既定 zork1）。作品の訳・語彙の字がこの漢字 ROM に全部あるかを、パックを作る前に見る
-    works = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--work'] or ['zork1']
+    # ★`--work 名前` を繰り返せる（既定は 3 作品とも）。作品の訳・語彙の字がこの漢字 ROM に全部あるかを、パックを作る前に見る
+    works = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--work'] or ['zork1', 'zork2', 'zork3']
     for f in [f'{w}-{k}.json' for w in works for k in ('ja', 'cmd')]:
         s = json.dumps(json.load(open(os.path.join(HERE, '..', 'assets', f), encoding='utf-8')),
                        ensure_ascii=False)

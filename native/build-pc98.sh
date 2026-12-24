@@ -24,7 +24,7 @@ export PATH="$OW_BIN:$WATCOM/binl:$WATCOM/binw:$PATH"
 OUT=pc98-out
 mkdir -p "$OUT"
 
-# 字の表（UTF-16 → テキスト VRAM）。訳・語彙の字が 1 つでも引けなければ止まる
+# 字の表（UTF-16 → テキスト VRAM）。3 作品の訳・語彙の字が 1 つでも引けなければ止まる
 python3 pc98_jis.py
 # かな入力の表（ローマ字は Mozc の表から。vendor/mozc/）
 python3 gen_kana_input.py
@@ -36,23 +36,23 @@ python3 gen_canon_mml.py
 # ★作品は焼き込まない。story（ZORK1.Z3）と、Zenmai の層を持つパック（ZORK1.ZMP）を横に置く。
 #   本体は起動時にパックを読み、パックが持つ識別で story を探す（pack.h・2026-09-29）。
 #   ★story をパックに入れないのは、story の側だけを分けるため（★TRAN 節は英語の原文を持つので、再配布不可の作品では訳の束も配れない）
-cp ../vendor/zork1/zork1.z3 "$OUT/ZORK1.Z3"
-# ★訳・語彙・ふりがなの表もパックの節に入れる（本体には焼き込まない・ctab.py / tabload.c・段 8 の B）
-python3 gen_translate.py --sec "$OUT/TRAN.SEC" >/dev/null
-python3 gen_cmd.py --sec "$OUT/CMDS.SEC" >/dev/null
-python3 gen_ruby.py --sec "$OUT/RUBY.SEC" >/dev/null
-python3 gen_pack.py "$OUT/ZORK1.Z3" "$OUT/ZORK1.ZMP" \
-    --sec "TRAN=$OUT/TRAN.SEC" --sec "CMDS=$OUT/CMDS.SEC" --sec "RUBY=$OUT/RUBY.SEC" \
-    "title=Zork I" "story=ZORK1.Z3" \
-    "author=Infocom (Marc Blank, Dave Lebling)" \
-    "translation=Zenmai (msonrm)" "license=story: MIT (historicalsource/zork1)"
-# ★Zork II・III はまだ訳が無いので、題などの情報だけのパック（= 英語だけ。段 8 の C）。story は同じく MIT
-cp ../vendor/zork2/zork2.z3 "$OUT/ZORK2.Z3"
-python3 gen_pack.py "$OUT/ZORK2.Z3" "$OUT/ZORK2.ZMP" "title=Zork II" "story=ZORK2.Z3" \
-    "author=Infocom (Dave Lebling, Marc Blank)" "license=story: MIT (historicalsource/zork2)"
-cp ../vendor/zork3/zork3.z3 "$OUT/ZORK3.Z3"
-python3 gen_pack.py "$OUT/ZORK3.Z3" "$OUT/ZORK3.ZMP" "title=Zork III" "story=ZORK3.Z3" \
-    "author=Infocom (Marc Blank, Dave Lebling)" "license=story: MIT (historicalsource/zork3)"
+# ★訳・語彙・ふりがなの表もパックの節に入れる（本体には焼き込まない・ctab.py / tabload.c・段 8 の B）。
+#   節が揃った作品は、起動画面で日本語が選べる（2026-12-24 に Zork II・III も訳つきにした）
+pack_work() {   # 作品の番号 題 原作
+    w=zork$1 W=ZORK$1
+    cp "../vendor/$w/$w.z3" "$OUT/$W.Z3"
+    python3 gen_translate.py --work "$w" --sec "$OUT/$W.TRN" >/dev/null
+    python3 gen_cmd.py --work "$w" --sec "$OUT/$W.CMD" >/dev/null
+    python3 gen_ruby.py --work "$w" --sec "$OUT/$W.RBY" >/dev/null
+    python3 gen_pack.py "$OUT/$W.Z3" "$OUT/$W.ZMP" \
+        --sec "TRAN=$OUT/$W.TRN" --sec "CMDS=$OUT/$W.CMD" --sec "RUBY=$OUT/$W.RBY" \
+        "title=$2" "story=$W.Z3" "author=Infocom ($3)" \
+        "translation=Zenmai (msonrm)" "license=story: MIT (historicalsource/$w)"
+    rm -f "$OUT/$W.TRN" "$OUT/$W.CMD" "$OUT/$W.RBY"
+}
+pack_work 1 "Zork I" "Marc Blank, Dave Lebling"
+pack_work 2 "Zork II" "Dave Lebling, Marc Blank"
+pack_work 3 "Zork III" "Marc Blank, Dave Lebling"
 
 SRC="main_pc98.c session.c pack.c tabload.c render_pc98.c save_dos.c pc98_text.c pc98_gfx.c pc98_music.c pc98_theme.c pc98_mag.c pc98_jis.c \
      kana_input.c kana_input_data.c jp_text.c ruby_tab.c misaki_data.c \
