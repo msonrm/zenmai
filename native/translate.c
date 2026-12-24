@@ -443,6 +443,55 @@ static int tr_greedy(const char *key, int klen, u16 *out, int outmax)
     return hit ? o : -1;
 }
 
+/* ---- 形を保って出す行（translate.js の verbatim・Zork III の王家の難題の図）---- */
+
+/* 図の 1 行か: `West  +MM .. SS+  East`。左右の語は無い行もある。枠の中は空白・MM・SS・??・.. だけ。
+   ★JSON の正規表現を C に写したもの（gen_translate.py の DIAGRAM_RE と対）。語は表から（0 = 左・1 = 右） */
+static int is_diagram(const char *raw, int n)
+{
+    const TrPair *left = &tr_verbatim[0], *right = &tr_verbatim[1];
+    int i = 0;
+    while (i < n && is_sp(raw[i])) i++;
+    if (i + left->el < n && bytes_eq(raw + i, tr_en_pool + left->eo, left->el) && is_sp(raw[i + left->el])) {
+        i += left->el;
+        while (i < n && is_sp(raw[i])) i++;
+    }
+    if (i >= n || raw[i++] != '+') return 0;
+    while (i < n && raw[i] != '+') {
+        if (raw[i] == ' ') { i++; continue; }
+        if (i + 1 >= n || raw[i] != raw[i + 1]
+            || !(raw[i] == 'M' || raw[i] == 'S' || raw[i] == '?' || raw[i] == '.'))
+            return 0;
+        i += 2;
+    }
+    if (i++ >= n) return 0;
+    const int gap = i;
+    while (i < n && is_sp(raw[i])) i++;
+    if (i > gap && i + right->el <= n && bytes_eq(raw + i, tr_en_pool + right->eo, right->el))
+        i += right->el;
+    while (i < n && is_sp(raw[i])) i++;
+    return i == n;
+}
+
+/* 空白も字下げもそのまま出し、表の語だけ置き換える（訳は同じ表示幅で書いてある: `West` → `西  `） */
+static int put_diagram(const char *raw, int n, u16 *out, int outmax)
+{
+    int o = 0;
+    for (int i = 0; i < n; ) {
+        const TrPair *p = 0;
+        for (int v = 0; v < (int)TR_VERBATIM_N && !p; v++)
+            if (i + tr_verbatim[v].el <= n && bytes_eq(raw + i, tr_en_pool + tr_verbatim[v].eo, tr_verbatim[v].el))
+                p = &tr_verbatim[v];
+        if (p) {
+            o = put_ja(out, o, outmax, p);
+            i += p->el;
+        } else {
+            o = put_ascii(out, o, outmax, raw + i++, 1);
+        }
+    }
+    return o;
+}
+
 /* ---- line() ---- */
 
 static int tr_line_inner(const char *raw, int rn, u16 *out, int outmax)
@@ -506,6 +555,8 @@ static int tr_line_inner(const char *raw, int rn, u16 *out, int outmax)
         if (klen == 0 || only)
             return put_ascii(out, 0, outmax, raw, rn);
     }
+    if (TR_VERBATIM_N && is_diagram(raw, rn))
+        return put_diagram(raw, rn, out, outmax);
     /* 字下げ: 半角 2 つ → 全角 1 つ(0.5 は切り上げ) */
     int sp = 0;
     while (sp < rn && (raw[sp] == ' ' || raw[sp] == '\t')) sp++;
