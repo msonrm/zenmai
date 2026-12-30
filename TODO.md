@@ -19,7 +19,7 @@
 > ★★**残っている関門は 1 つだけ = テストの記録**（実機が要るので人の仕事）。
 > ★★**手順の正典は `docs/portmaster-testing.md`** —— 実機を触りながら潰す紙として
 > 書いてあるので、**次に始めるときはそこから読む**。
-> ★**PC-98 版は ver. 0.7.1-beta を公開**（2026-12-31・pre-release。Zork II の結末ほかの直し。0.7.0-beta は 2026-12-24 = Zork II・III の日本語（β）。0.6.0-beta は同じ日 = Zork I の訳と入力を Web 版に揃えた・VM の直し。
+> ★**PC-98 版は ver. 0.7.2-beta を公開**（2026-12-31・pre-release。ボートで固まる・Zork III のゴミの文字・「やりなおす」で止まるの直し。同じ日の 0.7.1-beta = Zork II の結末ほかの直し。0.7.0-beta は 2026-12-24 = Zork II・III の日本語（β）。0.6.0-beta は同じ日 = Zork I の訳と入力を Web 版に揃えた・VM の直し。
 > 0.5.1-beta は 2026-10-01 = キャレットの跡を直した。0.5.0 = 画面の仕上げ = 本文 13 行・キャレット・色の INI・縁の絵柄。0.4.0-beta は 2026-09-30・0.3.0-beta は 2026-09-29・0.2.0-beta は 2026-09-29・0.1.0-beta は 2026-09-28）—— 実機の報告待ち。→ 下の 3。
 > ★2026-09-29: `feat/pc98` を main へ入れ（PR #50）、語彙の直しを載せて Web 版をデプロイ。README に PC-98 版を書いた。
 > PS1 版は出し直していない（語彙の直し「黄色いボタン」ほかは、次に PS1 版を出すときに入る）
@@ -235,7 +235,7 @@ Microsoft Open Source Programs Office / Team Xbox / Activision）。story ファ
     ★動かさないだけなので、原作の「(Taken)」=「（手に取った）」の 1 行は出る（実際には乗ったまま）
   ③ ✔ **C 版（PC-98・SDL）は「やりなおす」→「はい」でゲームが止まっていた**（`the Z-machine stopped (USAGE: mojozork <story_file>)`）。MojoZork が story をファイル名で
     読み直そうとするが、名前を渡していなかった。`session.c` の `zm_restart` = 初めの記憶から動く領域を戻す。Web は無事だった。見張り = `pc98-test/restart.txt`・`yuks.txt`・`walk-boat`（`test-pc98.sh`）
-  ★PC-98 は 0.7.2-beta の書庫まで作った（2026-12-31・★まだ公開していない）。PortMaster の zip は作り直していない（C の直しは次の焼き直しで入る）
+  ★PC-98 は [`pc98-v0.7.2-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.7.2-beta) で公開（2026-12-31）。PortMaster の zip は作り直していない（C の直しは次の焼き直しで入る）
 - ★★**Zork II の通しを結末まで作り直し、見つかった穴を直した（2026-12-31・PR #80・同日に Web と PC-98 [`pc98-v0.7.1-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.7.1-beta) で公開）**:
   `test/walkthrough-zork2.txt`・`-ja.txt` = 402 手で 400 点（満点）・結末まで。`#goto` などの検査用の移動は使わない。
   ★前の列は「途中まで」ではなく **22 手目で解法から外れ、残りはほぼ空振り**だった（最後は −5 点）。空振りの返事はどれも訳があるので「未訳 0 行」で緑になり、次の 3 つを見逃した:
