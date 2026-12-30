@@ -34,6 +34,9 @@ module.exports = {
       ['You have no matches.', 'マッチは1本もない。'],
       ['"Flood Control Dam #3', '「治水ダム第三号'],
     ],
+    // ★ボートに乗ったまま読む・食べる → 自動の「取る」で固まっていた。手当ては src/glk-shim.js の guardTree。まだボートの中にいて、降りられること
+    play: { through: 'get in boat', cmds: ['read boat', 'eat boat', 'look', 'get out of boat', 'take boat', 'inventory'], times: 3,
+      expect: /Dam Base, in the magic boat|You are on your own feet again\.|A magic boat/g },
   },
 
   cmd: {
