@@ -131,6 +131,31 @@ static int pack_state(uint8_t *out, int outmax)
     return n < 0 ? -1 : o + n;
 }
 
+/* ★**原作の story にある不具合の手当て**（2026-12-31・正典は JS = src/glk-shim.js の STORY_FIX）。story のファイルは変えず、
+ * 動く記憶の 1 語だけを差し替える。Zork III: 断りの返事の表（YUKS）が 2 つあり、大域変数 G153 が指すほう（0x2976）には
+ * 先頭の 0（数え）が無い。`take stairs` / `enter lamp` で `fviglc` のようなゴミを印字していた。正しい表は 0x2960。
+ * ★セーブは初めの記憶との差分なので、直す前のセーブを戻すと元へ戻る → 起動のときと、戻した後の両方で呼ぶ */
+static void fix_story(void)
+{
+    uint8 *s = GState->story;
+    if (s[2] == 0 && s[3] == 25 && memcmp(s + 0x12, "860811", 6) == 0
+        && s[0x2104] == 0x29 && s[0x2105] == 0x76)
+        s[0x2105] = 0x60;
+}
+
+/* ★**物が自分の中へ入る移動は断る**（2026-12-31・正典は JS = src/glk-shim.js の guardTree）。Zork I でボートに乗ったまま
+ * `read boat` と打つと、自動の「取る」でボートと自分が互いの中に入り、親をたどる処理が終わらず固まっていた */
+static void zm_insert_obj(void)
+{
+    const uint16 obj = remap_objectid(GState->operands[0]);
+    uint16 o = remap_objectid(GState->operands[1]);
+    for (int n = 0; o && n < 256; n++) {
+        if (o == obj) return;
+        o = getObjectPtr(o)[4];             /* 親（version 3） */
+    }
+    opcode_insert_obj();
+}
+
 static int unpack_state(const uint8_t *in, int len)
 {
     const int nmax = (int) (sizeof GState->stack / sizeof GState->stack[0]);
@@ -153,6 +178,7 @@ static int unpack_state(const uint8_t *in, int len)
     GState->sp = GState->stack + nstack;
     GState->bp = (uint16)(in[8] | (in[9] << 8));
     cmem_unpack(in + o, len - o, story_init, GState->story, dyn);
+    fix_story();
     GState->pc = GState->story + pc;
     GState->logical_pc = pc;
     return 1;
@@ -178,6 +204,24 @@ static void zm_restore(void)
        (画面には save 側の「よし。」が出る)。 */
     if (n > 0 && unpack_state(savebuf, n)) return;
     doBranch(0);
+}
+
+/* 「やりなおす」。★MojoZork は story をファイル名で読み直すが、ここでは名前を渡していないので止まっていた
+ *（`USAGE: mojozork <story_file>`・2026-12-31）。初めの記憶（story_init）から動く領域を戻し、積みを空にして頭から走る。
+ * 端末の旗（flags 1 と flags 2 の下位）は残す */
+static void zm_restart(void)
+{
+    uint8 *s = GState->story;
+    const uint8 f1 = s[1], f2 = s[0x11];
+    memcpy(s, story_init, GState->header.staticmem_addr);
+    s[1] = f1;
+    s[0x11] = f2;
+    fix_story();
+    memset(GState->stack, 0, sizeof GState->stack);
+    GState->sp = GState->stack;
+    GState->bp = 0;
+    GState->logical_pc = GState->header.pc_start;
+    GState->pc = s + GState->header.pc_start;
 }
 
 /* 乱数。★種が 0 なら MojoZork のまま。検査で種を渡したときだけ、ifvms（Web 版の VM）と同じ xorshift にする（session.h） */
@@ -225,8 +269,11 @@ static void vm_init(uint8_t *ram, uint32_t len, const uint8_t *init)
     GState->status_bar_len = sizeof statusbuf;
     GState->status_bar_enabled = 1;
     GState->story[1] &= ~(1 << 4);
+    fix_story();
+    GState->opcodes[14].fn = zm_insert_obj;     /* 下の写しで、ほかの形（78・206 など）にも行き渡る */
     GState->opcodes[181].fn = zm_save;
     GState->opcodes[182].fn = zm_restore;
+    GState->opcodes[183].fn = zm_restart;
     GState->opcodes[228].fn = zm_read;
     GState->opcodes[231].fn = zm_random;
     for (uint8 i = 32; i <= 127; i++) GState->opcodes[i] = GState->opcodes[i % 32];

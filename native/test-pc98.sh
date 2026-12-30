@@ -92,6 +92,15 @@ walk walk-zork2-astray ZORK2 walkthrough-zork2-astray.txt '#!english'
 walk walk-zork3 ZORK3 walkthrough-zork3.txt '#!english'
 walk walk-zork2-ja ZORK2 walkthrough-zork2-ja.txt
 walk walk-zork3-ja ZORK3 walkthrough-zork3-ja.txt
+# ★ボートに乗ったまま読む・食べる（Zork I・session.c の zm_insert_obj）。通しの手でボートに乗るまで（「ふねにのる」）進めてから試す
+walk boat-all ZORK1 walkthrough-zork1-ja.txt
+sed '/^ふねにのる$/q' "$TMP/boat-all.txt" > "$TMP/walk-boat.txt"; rm -f "$TMP/boat-all.txt"
+printf '%s\n' ボートをよむ ボートをたべる みる >> "$TMP/walk-boat.txt"
+# ★QuuBee は 1 本ずつ独立なので、4 本ずつ同時に流しておく（結果は下の周回で順に見る・2026-12-31）
+if [ -z "$ZM_HOST_ONLY" ]; then
+    ls "$TMP"/walk-*.txt pc98-test/*.txt | TMP=$TMP xargs -P 4 -I{} sh -c \
+        'n=$(basename "$1" .txt); mkdir -p "$TMP/$n"; PC98_EXTMEM=2 node pc98_run.js "$1" "$TMP/$n/qb" >"$TMP/$n/run.txt" 2>&1 || touch "$TMP/$n/run.ng"' sh {}
+fi
 for s in "$TMP"/walk-*.txt pc98-test/*.txt; do
     name=$(basename "$s" .txt)
     case "$s" in /*) src=$s;; *) src=$PWD/$s;; esac
@@ -104,7 +113,7 @@ for s in "$TMP"/walk-*.txt pc98-test/*.txt; do
         else echo "NG  $name: 記録が空"; fail=1; fi
         continue
     fi
-    PC98_EXTMEM=2 node pc98_run.js "$s" "$TMP/$name/qb" >"$TMP/$name/run.txt" 2>&1 || { cat "$TMP/$name/run.txt"; fail=1; continue; }
+    [ ! -e "$TMP/$name/run.ng" ] || { cat "$TMP/$name/run.txt"; fail=1; continue; }
     cp "$TMP/$name/qb/screen-1x.png" "pc98-out/$name-1x.png"
     if cmp -s "$TMP/$name/host/ZENMAI.LOG" "$TMP/$name/qb/ZENMAI.LOG"; then
         echo "OK  $name: $(wc -l < "$TMP/$name/host/ZENMAI.LOG") 行一致（$(head -1 "$TMP/$name/run.txt")）"
@@ -126,6 +135,15 @@ walk_end walk-zork2-ja 踊り場 400/402
 walk_end walk-zork2-astray "Room of Blue Mist" -20/269   # 解法から外れて死ぬ列（前の通し）。得点が負の表示（-20 が 65516 と出ていた）を見る
 walk_end walk-zork3-ja ゾークの宝物庫 7/266
 walk_end walk-zork3 "Treasury of Zork" 7/266       # 結末。`master, stay` が通らないと着かない
+# ★原作の story の不具合の手当て（2026-12-31）: 固まらずに最後の手まで着き、まともな返事をする
+walk_end walk-boat ダムの下 319/319
+walk_end yuks 果てしない階段 0/5
+walk_end restart 果てしない階段 0/3         # やりなおした後の 3 手だけが数えられる
+if [ "$(grep -A1 -e '^＞かいだんをとる' -e '^＞ランタンにはいる' "$TMP/yuks/host/ZENMAI.LOG" | grep -c -e '勇敢な試みだ' -e '本気ではあるまい' -e '興味深い考えだ' -e 'なんという着想')" = 5 ]; then
+    echo "OK  yuks: 断りの返事が 5 回とも読める"
+else
+    echo "NG  yuks: 断りの返事"; cat "$TMP/yuks/host/ZENMAI.LOG"; fail=1
+fi
 # ★区切りの字（. , "）と、続いた空白（pc98-test/separators.txt）
 sep_case() {   # 打った行 返事に出るはずの文
     if grep -F -x -A3 -e "＞$1" "$TMP/separators/host/ZENMAI.LOG" | grep -q -F -e "$2"; then echo "OK  区切り: $1"; else echo "NG  区切り: $1 → $2 が出ない"; fail=1; fi

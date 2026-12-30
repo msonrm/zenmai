@@ -158,10 +158,10 @@
 >   Zork II・III の分（呪文・呼びかけ・数字・物を方角へ押す・図の行）は節目のまま
 > ★★**native が追うもの**（JS に入れて、C にはまだ入れていない挙動。節目 = Zork II・III の日本語を native に載せるときにまとめて移す・
 > 決めたのは 2026-11-13 = `CLAUDE.md` の「守ること」）。★JS の挙動を変えたら、ここに 1 行足す:
-> - ★未（2026-12-31）`>` が文の一部の行を、プロンプトを剥がす前に完全一致で引く —— `translate.js` の `line`（Zork II の 2 行）
-> - ★未（2026-12-31）Zork III の story の手当て（大域変数 1 語・`glk-shim.js` の `STORY_FIX`）—— C は `fviglc` のようなゴミを印字する
-> - ★未（2026-12-31）物が自分の中へ入る移動を断る（`glk-shim.js` の `guardTree`）—— C（MojoZork の `insert_obj`）は Zork I のボートで固まる
-> - ★未（2026-12-31）訳のデータ（Zork I の完成行 A-28〜33）—— C の生成物とパックを作り直す
+> - ✔（C に移した・2026-12-31 = PC-98 0.7.2-beta）`>` が文の一部の行を、プロンプトを剥がす前に完全一致で引く —— `translate.js` の `line`（Zork II の 2 行）
+> - ✔（C に移した・2026-12-31 = PC-98 0.7.2-beta）Zork III の story の手当て（大域変数 1 語・`glk-shim.js` の `STORY_FIX`）—— `session.c` の `fix_story`
+> - ✔（C に移した・2026-12-31 = PC-98 0.7.2-beta）物が自分の中へ入る移動を断る（`glk-shim.js` の `guardTree`）—— `session.c` の `zm_insert_obj`
+> - ✔（C に移した・2026-12-31 = PC-98 0.7.2-beta）訳のデータ（Zork I の完成行 A-28〜33）—— C の生成物とパックを作り直す
 > - ✔（C に移した・2026-11-27）方角に余りがあるときの命令形の読み直し（「きたへいけ」→ 復唱「きたへ行く」・余りなし）—— `command.js` の `viaImperative`。C は「いけ」を知らない言葉として余らせる（送る `north` は同じ・2026-11-14）
 > - 作品が受ける方角の語（`land`）の出どころが `<作品>-cmd.json` の `dirs` に移った —— `gen_cmd.py` は追従済み（生成物は不変）。C のコードは触っていない（2026-11-14）
 > - 訳と語彙のデータ（2026-11-14 の見直し: Zork II の感嘆符 40 行・ウィザード・蝋燭ほか / Zork I は題と階級名の 2 か所）—— `gen_translate.py`・`gen_cmd.py`・`gen_ruby.py` とパックを作り直す
@@ -233,6 +233,9 @@ Microsoft Open Source Programs Office / Team Xbox / Activision）。story ファ
   ② ✔ **Zork I: ボートに乗ったまま「ボートをよむ」「ボートをたべる」などで固まっていた**（JS も C も）。読む・食べるの前の自動の「取る」が、乗っている物かを見ない
     → 自分とボートが互いの中に入り、親をたどる処理が終わらない。VM の「物を移す」命令で、循環になる移動だけを断る（`glk-shim.js` の `guardTree`。作品によらない）。
     ★動かさないだけなので、原作の「(Taken)」=「（手に取った）」の 1 行は出る（実際には乗ったまま）
+  ③ ✔ **C 版（PC-98・SDL）は「やりなおす」→「はい」でゲームが止まっていた**（`the Z-machine stopped (USAGE: mojozork <story_file>)`）。MojoZork が story をファイル名で
+    読み直そうとするが、名前を渡していなかった。`session.c` の `zm_restart` = 初めの記憶から動く領域を戻す。Web は無事だった。見張り = `pc98-test/restart.txt`・`yuks.txt`・`walk-boat`（`test-pc98.sh`）
+  ★PC-98 は 0.7.2-beta の書庫まで作った（2026-12-31・★まだ公開していない）。PortMaster の zip は作り直していない（C の直しは次の焼き直しで入る）
 - ★★**Zork II の通しを結末まで作り直し、見つかった穴を直した（2026-12-31・PR #80・同日に Web と PC-98 [`pc98-v0.7.1-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.7.1-beta) で公開）**:
   `test/walkthrough-zork2.txt`・`-ja.txt` = 402 手で 400 点（満点）・結末まで。`#goto` などの検査用の移動は使わない。
   ★前の列は「途中まで」ではなく **22 手目で解法から外れ、残りはほぼ空振り**だった（最後は −5 点）。空振りの返事はどれも訳があるので「未訳 0 行」で緑になり、次の 3 つを見逃した:
