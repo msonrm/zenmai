@@ -36,7 +36,7 @@ module.exports = {
       ['かごからおりる', 'disembark balloon'],
       ['かごからさる', 'leave balloon'],
       ['でる', 'exit'],
-      // --- 「待つ」は wait（stay は「とどまる」だけ・2026-12-31。stay だと時間が進まない）と、前の通しが見ていた言い回し ---
+      // --- 「待つ」は wait（stay は「とどまる」だけ・2026-12-31。stay だと 1 手しか進まない。wait は 3 手）と、前の通しが見ていた言い回し ---
       ['ティーポットをみずでみたす', 'fill teapot with water'],
       ['かぎをとる', 'take key'],
       ['おけをみずでみたす', 'fill bucket with water'],
