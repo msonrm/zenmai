@@ -55,6 +55,7 @@ for (const WORK of works) {
   step(`${WORK} 送る語が辞書にある`, 'run-dict.js', { env })
   step(`${WORK} 語の食い合い`, 'run-swallow.js', { env })
   step(`${WORK} 画面の語を打てる`, 'run-visible.js', { env })
+  if (spec.fixed) step(`${WORK} 寄り道の直し`, 'run-fixed.js', { env })
   if (spec.save) step(`${WORK} セーブ`, 'run-save.js', { env })
   else console.log(`– ${WORK} セーブ: test/works/${WORK}.js に start・save が無いので流さない`)
   step(`${WORK} Web の配線`, 'run-web-dom.js', { env })

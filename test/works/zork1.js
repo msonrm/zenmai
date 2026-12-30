@@ -24,6 +24,18 @@ module.exports = {
   //   無くなったら赤にする（見張りが素通りになるので）
   nocmdOneChar: true,
 
+  // --- 寄り道で見つけて直したもの（run-fixed.js・2026-12-31）---
+  fixed: {
+    lines: [
+      ['The candles are burning.', '蝋燭は燃えている。'],
+      ['The candles are out.', '蝋燭は消えている。'],
+      ['You have 4 matches.', 'マッチは4本ある。'],
+      ['You have 1 match.', 'マッチは1本ある。'],
+      ['You have no matches.', 'マッチは1本もない。'],
+      ['"Flood Control Dam #3', '「治水ダム第三号'],
+    ],
+  },
+
   cmd: {
     cases: [
       // --- 基本 ---

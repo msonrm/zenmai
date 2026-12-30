@@ -238,6 +238,15 @@ class Translator {
   line(raw) {
     // ★英語モードは原文のまま返す（統計も数えない —— 訳していないので「未訳」ではない）
     if (this.passthrough) return raw
+    // ★`>` が**文の一部**の行（Zork II の `>>Special Assortment<<`・`>ROBOT, <things to do>`）は、剥がす前に
+    //   そのままの形で引く。先に剥がすと、訳があるのに引けない（2026-12-31）。骨格には当てない（完全一致だけ）
+    if (/^\s*>|>\s*$/.test(raw) && /[^\s>]/.test(raw)) {
+      const own = this.exact.get(norm(raw))
+      if (own !== undefined) {
+        this.stats.hit++
+        return '　'.repeat(Math.round((raw.match(/^[ \t]*/) || [''])[0].length / 2)) + own
+      }
+    }
     // ★プロンプト `>` は改行を伴わずに出るので、次の行の頭に貼りつく。
     //   剥がしてから照合し、訳文の前に戻す（剥がさないと 1 行も引けない）
     const p = raw.match(/^(\s*>+\s*)([\s\S]*)$/)

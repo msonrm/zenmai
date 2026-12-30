@@ -23,6 +23,15 @@ module.exports = {
     ['ろぼっと、ぼたんをおせ', 'robot, push button'],
   ],
 
+  // --- 寄り道で見つけて直したもの（run-fixed.js・2026-12-31）---
+  fixed: {
+    // ★`>` が文の一部の行（プロンプトとして剥がすと引けない）。字下げは全角で残る
+    lines: [
+      ['         >>Special Assortment<<', '　　　　　>>特選詰め合わせ<<'],
+      ['        >ROBOT, <things to do>', '　　　　>ロボット、<してほしいこと>'],
+    ],
+  },
+
   cmd: {
     cases: [
       // --- 基本 ---
