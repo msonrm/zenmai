@@ -52,6 +52,20 @@ const fileusage_InputRecord = 0x03
 const filemode_Write = 0x01
 const filemode_WriteAppend = 0x05
 
+// ★**原作の story にある不具合の手当て**（2026-12-31）。story のファイルは変えず、読み込んだ後の記憶の 1 語だけを差し替える。
+//   鍵 = 版.通し番号（story の頭）。`from` のときだけ `to` にする（別の story・もう直っている記憶には触らない）
+//   - Zork III: 断りの返事の表（YUKS）が 2 つあり、大域変数 G153 が指すほう（0x2976）には先頭の 0（数え）が無い。
+//     `take stairs` / `enter lamp` の返事で壊れた番地を読み、ZVM が例外で止まっていた。同じ文の正しい表は 0x2960
+const STORY_FIX = {
+  '25.860811': [{ at: 0x2104, from: 0x2976, to: 0x2960 }],
+}
+function fixStory(b) {
+  const w = (a) => (b[a] << 8) | b[a + 1]
+  for (const f of STORY_FIX[`${w(2)}.${String.fromCharCode(...b.slice(0x12, 0x18))}`] || []) {
+    if (w(f.at) === f.from) { b[f.at] = f.to >> 8; b[f.at + 1] = f.to & 255 }
+  }
+}
+
 function createGlk(host) {
   const slot = host.slot || SLOT
   const mem = new Map()
@@ -97,7 +111,14 @@ function createGlk(host) {
   const Glk = {
     RefBox, RefStruct,
 
-    init(opts) { vm = opts.vm; vm.init() },
+    init(opts) {
+      vm = opts.vm
+      // ★初めの記憶（`origram`）から直す = 「やりなおす」とファイルのセーブ（初めとの差分）にも効く。渡された配列は書き換えない
+      if (vm.data) { vm.data = new Uint8Array(vm.data).slice(); fixStory(vm.data) }
+      vm.init()
+      // ★自動保存は記憶を丸ごと戻すので、直す前に覚えた続きのために復帰の後にも当てる
+      if (vm.m) fixStory(new Uint8Array(vm.m.buffer, vm.m.byteOffset, vm.m.byteLength))
+    },
     update() { host.update() },
     fatal_error(e) { host.write('\n[エラー] ' + (e && e.message ? e.message : e) + '\n'); host.update() },
 
@@ -271,7 +292,7 @@ function createGlk(host) {
 // ★`<script>` はグローバルを共有するので、トップレベルで同じ名前の const を
 //   二重に宣言するとブラウザだけ構文エラーになる。ブロックで閉じる
 {
-  const api = { createGlk, RefBox, RefStruct }
+  const api = { createGlk, fixStory, RefBox, RefStruct }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof window !== 'undefined') window.GlkShim = api
 }

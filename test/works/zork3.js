@@ -23,6 +23,14 @@ module.exports = {
     ['だんじょんますたー、ぼたんをおせ', 'master, push button'],
   ],
 
+  // --- 寄り道で見つけて直したもの（run-fixed.js・2026-12-31）---
+  fixed: {
+    // ★原作の story の不具合（返事の表 YUKS）。手当ては src/glk-shim.js の STORY_FIX
+    memory: [0x2104, 0x2976, 0x2960],
+    play: { cmds: ['take stairs', 'enter lamp', 'take stairs', 'take stairs', 'take stairs'], times: 5,
+      expect: /A valiant attempt\.|You can't be serious\.|An interesting idea\.\.\.|What a concept!/g },
+  },
+
   cmd: {
     cases: [
       // --- 基本 ---
