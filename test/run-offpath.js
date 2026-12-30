@@ -23,9 +23,7 @@ const asset = JSON.parse(fs.readFileSync(R('assets', `${WORK}-ja.json`), 'utf8')
 const spec = require(`./works/${WORK}.js`)
 const main = fs.readFileSync(R('test', spec.walkthrough), 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)
 
-// ★原作の story にある不具合（2026-12-31 にこの道具で見つけた）。ここで避けないと先へ進めない（Zork III の YUKS は glk-shim.js の `STORY_FIX` で直した）
-//   Zork I  : ボートに乗ったまま read / eat / wave boat → 自動の「取る」で、乗り物と自分が互いの中に入り、無限ループ
-const HANG = { zork1: (c) => /\bboat\b/.test(c) && !/^(examine|look|take|drop) /.test(c) && names[vm.get_parent(player)] === 'magic boat' }[WORK] || (() => false)
+// ★原作の story にある不具合（Zork III の返事の表・Zork I のボート）は glk-shim.js の `STORY_FIX` と `guardTree` で手当てしてある
 const names = zobjs(story)
 const player = Number(Object.keys(names).find((o) => names[o] === 'cretin'))
 
@@ -69,7 +67,7 @@ function look(cmd) {   // 返事を訳して、未訳を拾う
 }
 function plan() {
   const here = vm.get_parent(player), q = []   // ★乗り物の中では「ここ」= 乗り物
-  const add = (c, key) => { if (!HANG(c) && !done.has(key)) { done.add(key); q.push(c) } }
+  const add = (c, key) => { if (!done.has(key)) { done.add(key); q.push(c) } }
   for (const c of ROOM) add(c, `${here}|${c}`)
   let top = here
   while (vm.get_parent(top) && names[vm.get_parent(top)] !== undefined && vm.get_child(vm.get_parent(top)) && inside(vm.get_parent(top), []).length < 60) top = vm.get_parent(top)

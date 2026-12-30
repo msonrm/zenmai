@@ -66,6 +66,17 @@ function fixStory(b) {
   }
 }
 
+// ★**物が自分の中へ入る移動は断る**（2026-12-31）。原作は、読む・食べるなどの前に物を自動で「取る」が、乗っている物かどうかを見ない。
+//   Zork I でボートに乗ったまま `read boat` と打つと、ボートと自分が互いの中に入り、親をたどる処理が終わらず固まっていた。
+//   正しい story はこの移動をしない（木が壊れる）ので、作品によらず断ってよい。★動かさないだけで、原作の返事「(Taken)」はそのまま出る
+function guardTree(vm) {
+  const insert = vm.insert_obj
+  vm.insert_obj = function (obj, dest) {
+    for (let o = dest, n = 0; o && n < 256; o = this.get_parent(o), n++) if (o === obj) return
+    return insert.call(this, obj, dest)
+  }
+}
+
 function createGlk(host) {
   const slot = host.slot || SLOT
   const mem = new Map()
@@ -113,6 +124,7 @@ function createGlk(host) {
 
     init(opts) {
       vm = opts.vm
+      guardTree(vm)
       // ★初めの記憶（`origram`）から直す = 「やりなおす」とファイルのセーブ（初めとの差分）にも効く。渡された配列は書き換えない
       if (vm.data) { vm.data = new Uint8Array(vm.data).slice(); fixStory(vm.data) }
       vm.init()
@@ -292,7 +304,7 @@ function createGlk(host) {
 // ★`<script>` はグローバルを共有するので、トップレベルで同じ名前の const を
 //   二重に宣言するとブラウザだけ構文エラーになる。ブロックで閉じる
 {
-  const api = { createGlk, fixStory, RefBox, RefStruct }
+  const api = { createGlk, fixStory, guardTree, RefBox, RefStruct }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   if (typeof window !== 'undefined') window.GlkShim = api
 }
