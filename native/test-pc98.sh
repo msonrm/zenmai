@@ -88,6 +88,7 @@ walk() {   # 名前 作品 手の列 [頭に足す行]
 walk walk-zork1 ZORK1 walkthrough.txt '#!english'
 walk walk-zork1-ja ZORK1 walkthrough-zork1-ja.txt
 walk walk-zork2 ZORK2 walkthrough-zork2.txt '#!english'
+walk walk-zork2-astray ZORK2 walkthrough-zork2-astray.txt '#!english'
 walk walk-zork3 ZORK3 walkthrough-zork3.txt '#!english'
 walk walk-zork2-ja ZORK2 walkthrough-zork2-ja.txt
 walk walk-zork3-ja ZORK3 walkthrough-zork3-ja.txt
@@ -120,8 +121,9 @@ walk_end() {   # 名前 部屋 得点/手数
 }
 walk_end walk-zork1 "Stone Barrow" 350/362
 walk_end walk-zork1-ja 石塚 350/362
-walk_end walk-zork2 "Room of Blue Mist" -20/269   # ★手の列は途中まで。得点が負の表示（-20 が 65516 と出ていた）もここで見る
-walk_end walk-zork2-ja 青い霧の部屋 -20/240       # 手の列が英語と別。JS の検査用の移動（#goto）は C には無いので飛ぶ
+walk_end walk-zork2 "Landing" 400/402
+walk_end walk-zork2-ja 踊り場 400/402
+walk_end walk-zork2-astray "Room of Blue Mist" -20/269   # 解法から外れて死ぬ列（前の通し）。得点が負の表示（-20 が 65516 と出ていた）を見る
 walk_end walk-zork3-ja ゾークの宝物庫 7/266
 walk_end walk-zork3 "Treasury of Zork" 7/266       # 結末。`master, stay` が通らないと着かない
 # ★区切りの字（. , "）と、続いた空白（pc98-test/separators.txt）

@@ -8,10 +8,11 @@ module.exports = {
   start: 'Inside the Barrow',
   save: { cmds: ['take lamp', 'save', 's', 's', 'restore', 'look'] },
   walkthrough: 'walkthrough-zork2.txt',
-  // ★通しの最後に着く場所（状態行の英語の部屋名）。手の列が途中で崩れたら赤になる（2026-11-15）
-  //   ★この作品の手の列は結末まで行かない（途中まで）。いまの終わりの場所を固定して、崩れたら気づけるようにした
-  walkthroughEnd: 'Great Cavern',
-  walkthroughJaEnd: 'Room of Blue Mist',
+  // ★通し = 402 手で 400 点（満点）を取り、結末まで（2026-12-31 に作り直した。`#goto` などの検査用の移動は使わない）。
+  //   ★前の列は 22 手目で解法から外れ、残りは空振りだった。それでも「未訳 0 行」で緑だったので、
+  //     悪魔のせりふ 9 行と結末の文が英語のまま出るのを見逃した。終わりの場所は**結末**を固定する（途中の場所では見張りにならない）
+  walkthroughEnd: 'Landing',
+  walkthroughJaEnd: 'Landing',
   walkthroughJa: 'walkthrough-zork2-ja.txt',
   // ★1 字のコマンド不適語は無い（run-swallow.js のカナリアは鳴らさない）
   nocmdOneChar: false,
@@ -35,6 +36,18 @@ module.exports = {
       ['かごからおりる', 'disembark balloon'],
       ['かごからさる', 'leave balloon'],
       ['でる', 'exit'],
+      // --- 「待つ」は wait（stay は「とどまる」だけ・2026-12-31。stay だと時間が進まない）と、前の通しが見ていた言い回し ---
+      ['ティーポットをみずでみたす', 'fill teapot with water'],
+      ['かぎをとる', 'take key'],
+      ['おけをみずでみたす', 'fill bucket with water'],
+      ['おかしをすてる', 'drop package'],
+      ['マッチをうつ', 'strike match'],
+      ['しろいほんをよむ', 'read glossy book'],
+      ['カードをみる', 'look at card'],
+      ['ランプをけす', 'extinguish lamp'],
+      ['つえをメンヒルにむける', 'wave wand at menhir'],
+      ['まつ', 'wait'],
+      ['とどまる', 'stay'],
       // --- 呪文・口に出す語は本物の表で 1 件ずつ（仕組みの検査は run-spell.js）---
       ['こおりつけ', 'say "freeze"'],
       ['「井戸」と答える', 'answer "well"'],

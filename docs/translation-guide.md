@@ -379,8 +379,11 @@ ZORK_SRC=$S python3 zork1_cmd.py   build   --work zork2 --src $S      # → zork
 - ★**不適語を 3 つ宣言した**（フロビズ・フロボゾル・フロブノイド = ウィザードの出まかせの呪文。`フロブノイド` の中の「いど」が井戸を指していた）。`WORK=zork2 node test/run-swallow.js` は食い合い 0。
 - ★**残り**: ① **通しの検査**（Zork II の walkthrough で未訳ログ 0 を 3 回連続。まだ流していない・実プレイでしか出ない穴がある）② ~~本文の難読語のふりがな表~~（2026-10-05 に作った・470 語）③ なぞなぞの答えの入力 ④ C への写しとパックの節。
 
+★**訂正（2026-12-31）**: 下の「未訳 0」は、手の列が 22 手目で解法から外れて残りが空振りだったため**通しの証拠になっていなかった**。結末までの列に作り直すと、結末の文と悪魔のせりふ 9 行が英語で出た。
+★**次の作品への教訓**: ① 通しは**結末と得点まで着くこと**を先に確かめる（「未訳 0」は空振りでも出る）。② 訳の `|` の数が英文と違うと、行ごとの登録が**黙って飛ばされる**。③ 引用符・前置きが別の `TELL` の文は、つないだ形を完成行に書く。
+
 ★**通しの検査（2026-10-05）— Zork II の未訳 0 を確かめた**。道具:
-- `test/walkthrough-zork2.txt`（IF Archive の `zorkII.step2` の解法を英語の手にした。乱数の部屋は `#goto` で飛ばす）・`test/rooms-zork2.txt`（**86 の部屋を全部 `look`**）・
+- `test/walkthrough-zork2-astray.txt`（当時の名前は `walkthrough-zork2.txt`。IF Archive の `zorkII.step2` の解法を英語の手にした。乱数の部屋は `#goto` で飛ばす）・`test/rooms-zork2.txt`（**86 の部屋を全部 `look`**）・
   **fuzz**（動詞 × 名詞 × 前置詞をでたらめに 800 手 × 9 種・毎回 `#hereall` で全部の物を部屋へ呼ぶ）。`WORK=zork2 SEED=… node test/run-walkthrough.js <手の列>`。
   ★検査用の指示: `#goto 部屋名|番号` / `#give 物` / `#here 物` / `#hereall`（story の名前表 `tools/zobjs.js`・番号は物の番号そのもの）。
 - 結果: walkthrough 3 種・部屋 2 種・fuzz 9 種で**未訳 0**。見つかった穴を 3 つ直した:
