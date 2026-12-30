@@ -496,6 +496,27 @@ static int put_diagram(const char *raw, int n, u16 *out, int outmax)
 
 static int tr_line_inner(const char *raw, int rn, u16 *out, int outmax)
 {
+    /* ★`>` が**文の一部**の行(Zork II の `>>Special Assortment<<`・`>ROBOT, <things to do>`)は、剥がす前に
+       そのままの形で引く(完全一致だけ・translate.js の line と同じ・2026-12-31) */
+    {
+        int b = 0, e = rn, other = 0;
+        while (b < rn && is_sp(raw[b])) b++;
+        while (e > b && is_sp(raw[e - 1])) e--;
+        for (int i = b; i < e; i++)
+            if (raw[i] != '>' && !is_sp(raw[i])) { other = 1; break; }
+        if (other && (raw[b] == '>' || raw[e - 1] == '>')) {
+            static char k[KEY_MAX];
+            const int kl = norm_str(raw, rn, k);
+            const TrPair *p = find_pair(tr_exact, TR_EXACT_N, k, kl);
+            if (p) {
+                int sp = 0, o = 0;
+                while (sp < rn && (raw[sp] == ' ' || raw[sp] == '\t')) sp++;
+                for (int i = 0; i < (sp + 1) / 2 && o < outmax; i++)
+                    out[o++] = 0x3000;
+                return put_ja(out, o, outmax, p);
+            }
+        }
+    }
     /* 行頭のプロンプト(\s*>+\s*)を剥がして再帰 */
     {
         int i = 0;
