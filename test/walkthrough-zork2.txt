@@ -9,18 +9,92 @@ light lamp
 se
 enter gazebo
 take teapot
-take place mat
+take mat
 take letter opener
 take matchbook
-take paper
+take newspaper
 out
+n
+ne
+fill teapot
+s
+se
+s
 s
 w
-sw
-#goto Marble Hall
+se
+answer "a well"
+e
+take necklace
+e
+get in bucket
+pour water in bucket
+get out of bucket
+e
+drop newspaper
+drop mat
+look
+drop opener
+drop sword
+drop teapot
+take green cake
+take red cake
+take blue cake
+eat green cake
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+e
+throw red cake in pool
+take candy
+w
+eat blue cake
+nw
+robot, go east
+e
+robot, go south
+s
+take red sphere
+robot, lift cage
+take red sphere
+robot, go north
 n
-fill teapot with water
+robot, push triangular button
+w
+nw
+take newspaper
+take teapot
+take sword
+w
+put newspaper in bucket
+put sword in bucket
+put necklace in bucket
+put candy in bucket
+put red sphere in bucket
+put matchbook in bucket
+e
+take mat
+take opener
+w
+get in bucket
+fill teapot
+drop teapot
+take sword
+get out of bucket
+w
+w
+nw
 n
+n
+u
 u
 open lid
 put mat under door
@@ -31,7 +105,6 @@ pull mat
 take key
 unlock door with key
 open door
-drop key
 n
 take blue sphere
 s
@@ -44,88 +117,49 @@ hit dragon with sword
 s
 hit dragon with sword
 w
-drop sword
 e
 n
 n
 n
+kiss princess
 open chest
-open chest
-take dragon
+take statuette
 s
 e
 e
 d
 s
-wait
-wait
 e
 e
 n
 in
-wait
-wait
-wait
+look
+look
+look
+look
+look
+look
+drop rusty key
 out
 s
-s
 w
-se
-#goto Riddle
-answer "a well"
-e
-e
-drop dragon
-drop paper
-get in bucket
-fill bucket with water
-get out of bucket
-e
-drop teapot
-take red cake
-take blue cake
-take green cake
-eat green cake
-e
-put red cake in pool
-take candy
-w
-eat blue cake
-nw
-tell robot "east and south"
-e
-s
-take red sphere
-tell robot "lift cage"
-take red sphere
-tell robot "north and press triangular button"
-n
-w
-#goto Tea
-take teapot
-w
-get in bucket
-fill teapot
-get out of bucket
-w
-w
-nw
-drop teapot
+sw
 drop rose
-drop candy
 drop gold key
+drop statuette
+drop blue sphere
+drop sword
+open box
 se
 e
 e
-take dragon
-take paper
+get in bucket
+take newspaper
+take matchbook
+get out of bucket
 w
-take necklace
 w
 nw
-open box
-drop necklace
-drop dragon
 n
 take brick
 s
@@ -138,48 +172,61 @@ w
 take ruby
 s
 open receptacle
-put paper in receptacle
+put newspaper in receptacle
 get in basket
-strike match
-burn paper
+light match
+burn newspaper with match
 wait
-wait
+look
+look
+look
 w
 tie wire to hook
 get out of basket
+take zorkmid
 s
-read white book
-drop white book
 open purple book
 take stamp
 n
-put string in brick
-take zorkmid
 get in basket
 untie wire
-wait
-wait
-wait
-wait
+look
+look
+look
+look
+look
+look
+look
+look
 w
 tie wire to hook
 get out of basket
 s
+put string in brick
 put brick in hole
 light match
-burn string
+burn string with match
 n
 s
 take crown
-examine card
 n
 get in basket
 close receptacle
 untie wire
-wait
-wait
-wait
-wait
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
 get out of basket
 n
 e
@@ -194,10 +241,11 @@ n
 n
 w
 w
-nw
-w
+ne
+e
 s
 take portrait
+look
 n
 go through curtain
 go through south wall
@@ -215,40 +263,121 @@ s
 e
 e
 s
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
 s
 se
+drop portrait
+drop bills
+se
+e
+e
+get in bucket
+take necklace
+take candy
+take red sphere
+get out of bucket
+w
+w
+nw
+drop necklace
 s
 s
 d
-sw
+look
+look
+look
+s
 take club
+se
+ne
+nw
+sw
+w
 u
 n
 n
-take candy
 take gold key
+take blue sphere
 sw
 sw
 give candy to lizard
-unlock door with key
+unlock door with gold key
 open door
 s
 w
-put blue sphere in sapphire stand
-put red sphere in ruby stand
+put blue sphere on sapphire stand
+put red sphere on ruby stand
 w
-turn off lamp
 throw club at aquarium
 take clear sphere
 e
-put clear sphere in diamond stand
-take sphere
+put clear sphere on diamond stand
+drop gold key
+e
+n
+n
+ne
+take necklace
+take bills
+take portrait
+take ruby
+take zorkmid
+take stamp
+sw
+sw
 s
-put sphere on pentagram
-give gold key to demon
-give portrait to demon
+w
+drop necklace
+drop bills
+drop portrait
+drop ruby
+drop zorkmid
+drop stamp
+e
+n
+n
+ne
+take crown
+take statuette
+take violin
+sw
+sw
+s
+w
+take black sphere
+s
+put black sphere on pentagram
+give crown to demon
+give statuette to demon
+give violin to demon
+n
+take necklace
+take bills
+take portrait
+take ruby
+take zorkmid
+take stamp
+s
+give necklace to demon
 give bills to demon
-tell demon "give me wand"
+give portrait to demon
+give ruby to demon
+give zorkmid to demon
+give stamp to demon
+n
+take gold key
+s
+give gold key to demon
+demon, give me the wand
 take wand
 n
 e
@@ -256,18 +385,13 @@ n
 n
 ne
 s
-point wand at menhir
+wave wand at menhir
 say "float"
 sw
 take collar
 ne
 s
 d
-sw
-se
-ne
-nw
-sw
 d
 put collar on dog
 e

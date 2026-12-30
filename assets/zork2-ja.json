@@ -503,22 +503,22 @@
   {
    "en": "As you thrash about in the maze, the mirthful voice of the Wizard taunts you: \"Fool! You'll never get past first base at this rate!\"",
    "id": "Q-37",
-   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！ この調子では一塁も越せまいぞ！」"
+   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！　この調子では一塁も越せまいぞ！」"
   },
   {
    "en": "As you thrash about in the maze, the mirthful voice of the Wizard taunts you: \"Fool! You'll never get past second base at this rate!\"",
    "id": "Q-38",
-   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！ この調子では二塁も越せまいぞ！」"
+   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！　この調子では二塁も越せまいぞ！」"
   },
   {
    "en": "As you thrash about in the maze, the mirthful voice of the Wizard taunts you: \"Fool! You'll never get past third base at this rate!\"",
    "id": "Q-39",
-   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！ この調子では三塁も越せまいぞ！」"
+   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！　この調子では三塁も越せまいぞ！」"
   },
   {
    "en": "As you thrash about in the maze, the mirthful voice of the Wizard taunts you: \"Fool! You'll never get past home base at this rate!\"",
    "id": "Q-40",
-   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！ この調子では本塁も越せまいぞ！」"
+   "ja": "迷路でもがいていると、ウィザードの楽しげな声がきみをあざ笑う。「この愚か者め！　この調子では本塁も越せまいぞ！」"
   },
   {
    "en": "On the floor is a very small diamond shaped window which is dark.",
@@ -834,6 +834,61 @@
    "en": "You wouldn't find any {SAID} there.",
    "id": "Q-103",
    "ja": "そこに{SAID}は見つからないだろう。"
+  },
+  {
+   "en": "Beyond the door is a roughly hewn staircase leading down into darkness. The landing on which you stand is covered with carefully drawn magical runes like those sketched upon the workbench of the Wizard of Frobozz. These have been overlaid with sweeping green lines of enormous power, which undulate back and forth across the landing. The wand begins to vibrate in harmony with the motion of the lines. You feel yourself compelled downward, and you yield, stepping onto the staircase. As you pass the green lines, they flare and disappear with a burst of light, and you tumble down the staircase!",
+   "id": "Q-104",
+   "ja": "扉の向こうは、暗闇へ下る粗削りの階段だ。きみの立つ踊り場には、フロボッズのウィザードの作業台に描かれていたのと同じ魔法のルーン文字が、丹念に描かれている。その上に、途方もない力を持つ緑の線が、大きく重なって、踊り場を前後にうねっている。杖が、線の動きに合わせて震えはじめる。きみは下へ引き寄せられるのを感じ、抗わずに階段へ足を踏み入れた。緑の線を越えると、線は閃光とともに燃え上がって消え、きみは階段を転げ落ちた。"
+  },
+  {
+   "en": "Beyond the door is a roughly hewn staircase leading down into darkness. The landing on which you stand is covered with carefully drawn magical runes like those sketched upon the workbench of the Wizard of Frobozz. These have been overlaid with sweeping green lines of enormous power, which undulate back and forth across the landing. The green curves begin to vibrate toward you, as if searching for something. One by one your possessions glow bright green. Finally, you are attacked by these magical wardens, and destroyed!",
+   "id": "Q-105",
+   "ja": "扉の向こうは、暗闇へ下る粗削りの階段だ。きみの立つ踊り場には、フロボッズのウィザードの作業台に描かれていたのと同じ魔法のルーン文字が、丹念に描かれている。その上に、途方もない力を持つ緑の線が、大きく重なって、踊り場を前後にうねっている。緑の曲線がきみのほうへ震えはじめ、何かを探しているかのようだ。きみの持ち物が一つずつ明るい緑に輝く。ついに、きみはこの魔法の番人たちに襲われ、滅ぼされた。"
+  },
+  {
+   "en": "\"Most fine, master! But 'tis not enough. I will do a great service, and are not great services bought at great price?\"",
+   "id": "Q-106",
+   "ja": "「たいへん結構、ご主人様！　されど、まだ足りませぬ。わたくしは大きな務めを果たしましょう。大きな務めには、大きな代価がつきものでしょう？」"
+  },
+  {
+   "en": "\"Very nice, but not enough!\"",
+   "id": "Q-107",
+   "ja": "「たいへん結構、しかし足りませぬ！」"
+  },
+  {
+   "en": "\"Ah, truly magnificent! Keep them coming.\"",
+   "id": "Q-108",
+   "ja": "「ああ、実に見事！　どんどんお持ちくだされ」"
+  },
+  {
+   "en": "\"Almost halfway there, oh worthy one!\"",
+   "id": "Q-109",
+   "ja": "「半分近くまで来ましたぞ、立派なお方！」"
+  },
+  {
+   "en": "\"Oh, such beauty! Your generosity almost overwhelms me!\"",
+   "id": "Q-110",
+   "ja": "「おお、なんと美しい！　あなたの気前のよさには圧倒されます！」"
+  },
+  {
+   "en": "\"Truly I shall do thee a wonderful service when thou hast finished!\"",
+   "id": "Q-111",
+   "ja": "「汝がすべてを済ませたなら、まことに素晴らしき務めを果たそうぞ！」"
+  },
+  {
+   "en": "\"Truly you are most generous! But still, this is yet not enough.\"",
+   "id": "Q-112",
+   "ja": "「まことにお気前のよい！　しかし、まだ足りませぬ」"
+  },
+  {
+   "en": "\"A fine gift, mighty one, you have almost reached my fee.\"",
+   "id": "Q-113",
+   "ja": "「見事な贈り物です、力あるお方。わたくしの報酬にほぼ届きました」"
+  },
+  {
+   "en": "\"Wondrous fine, master! But one treasure is yet to be given!\"",
+   "id": "Q-114",
+   "ja": "「素晴らしい、ご主人様！　しかし、あとひとつ宝をいただかねば！」"
   }
  ],
  "exact": {
@@ -1465,7 +1520,7 @@
   "The unicorn, unsurprised by this evidence that you are indeed the uncouth sort of vagabond it suspected you were, melts into the hedges and is gone.": "ユニコーンは、これはやはり思ったとおりの無作法な放浪者だ、という証拠にも驚かず、生け垣に溶け込んで姿を消した。",
   "The vision fades, revealing only an ordinary crystal sphere.": "幻は薄れ、ただの水晶球だけが残った。",
   "The walls cannot be climbed.": "壁は登れない。",
-  "The wand begins to vibrate in harmony with the motion of the lines. You feel yourself compelled downward, and you yield, stepping onto the staircase. As you pass the green lines, they flare and disappear with a burst of light, and you tumble down the staircase!| | At the bottom, a vast red-lit hall stretches off into the distance. Sinister statues guard the entrance to a dimly visible room far ahead. With courage and cunning you have conquered the Wizard of Frobozz and become the master of his domain, but the final challenge awaits!| | (The ultimate adventure concludes in \"Zork III: The Dungeon Master\".)| |": "杖が、線の動きに合わせて震えはじめる。きみは下へ引き寄せられるのを感じ、抗わずに階段へ足を踏み入れた。緑の線を越えると、線は閃光とともに燃え上がって消え、きみは階段を転げ落ちた。| | 下には、赤い光に満ちた広大な広間が遠くまで広がっている。不吉な像が、はるか先にかすかに見える部屋の入口を守っている。勇気と知恵でフロボッズのウィザードを倒し、彼の領域の主となったが、最後の試練が待っている。| | （究極の冒険は「ZORK III: ダンジョンマスター」で完結する。）| \\",
+  "The wand begins to vibrate in harmony with the motion of the lines. You feel yourself compelled downward, and you yield, stepping onto the staircase. As you pass the green lines, they flare and disappear with a burst of light, and you tumble down the staircase!| | At the bottom, a vast red-lit hall stretches off into the distance. Sinister statues guard the entrance to a dimly visible room far ahead. With courage and cunning you have conquered the Wizard of Frobozz and become the master of his domain, but the final challenge awaits!| | (The ultimate adventure concludes in \"Zork III: The Dungeon Master\".)| |": "杖が、線の動きに合わせて震えはじめる。きみは下へ引き寄せられるのを感じ、抗わずに階段へ足を踏み入れた。緑の線を越えると、線は閃光とともに燃え上がって消え、きみは階段を転げ落ちた。| | 下には、赤い光に満ちた広大な広間が遠くまで広がっている。不吉な像が、はるか先にかすかに見える部屋の入口を守っている。勇気と知恵でフロボッズのウィザードを倒し、彼の領域の主となったが、最後の試練が待っている。| | （究極の冒険は「ZORK III: ダンジョンマスター」で完結する。）| |",
   "The wand glows very brightly for a moment.": "杖が一瞬、まぶしく光った。",
   "The wand grows warm and seems to vibrate.": "杖が温かくなり、震えているように感じる。",
   "The wand stops glowing, but there is no other apparent effect.": "杖の光は消えたが、ほかに目立った変化はない。",
