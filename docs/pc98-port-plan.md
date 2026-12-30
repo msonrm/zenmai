@@ -1,6 +1,6 @@
 # Zenmai PC-98 版 移植計画
 
-**状態: ver. 0.7.0-beta を公開した**（2026-12-24・[Release `pc98-v0.7.0-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.7.0-beta)・pre-release。Zork II・III の日本語（β）= 段 9・PMD が起動時に出すウイルスの警告を直した）。
+**状態: ver. 0.7.1-beta を公開した**（2026-12-31・[Release `pc98-v0.7.1-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.7.1-beta)・pre-release。Zork II の結末・魔神のせりふ・「まつ」の直し。0.7.0-beta は 2026-12-24 = Zork II・III の日本語（β）= 段 9・PMD が起動時に出すウイルスの警告を直した）。
 0.6.0-beta も同じ日（[Release `pc98-v0.6.0-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.6.0-beta)）= Zork I の訳と入力を Web 版に揃えた・VM が区切りの字を読まないのを直した。2 つの版の中身は `TODO.md` の「3. PC-98 版」。
 以下は 0.5.1-beta までの記述:
 ver. 0.5.1-beta（2026-10-01・[Release `pc98-v0.5.1-beta`](https://github.com/msonrm/zenmai/releases/tag/pc98-v0.5.1-beta)・pre-release。0.5.0-beta の「打つたびにキャレットの跡が残る」を直した ——★グラフィックの線はテキストを消しても残るので、描き直すときは前の線を消す。0.5.0-beta = 画面の仕上げ（段 7d）。0.4.0-beta = 曲を PMD 化・部屋ごとの曲。0.3.0-beta = 作品をファイルに・作品選び）。
